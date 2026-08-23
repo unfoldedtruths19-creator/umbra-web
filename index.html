@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UmbraOS — The Intelligent Local-First Desktop Workspace</title>
+  <meta name="description" content="UmbraOS is a next-generation local-first desktop AI assistant with speech-to-speech intelligence, autonomous workflow execution, and persistent memory." />
+
+  <!-- Preconnect and Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- BubbledotICG-FinePos Font -->
+  <link href="https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos" rel="stylesheet" />
+
+  <!-- Font Awesome 6.5.2 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- FULL-BLEED FIXED BACKGROUND VIDEO -->
+  <div class="bg-wrap" aria-hidden="true">
+    <video class="bg-video" autoplay muted loop playsinline id="bgVideo">
+      <source
+        src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260809_012548_ef22562c-c0ae-4816-ad9d-f8922af4e6a7.mp4"
+        type="video/mp4"
+      />
+    </video>
+    <div class="bg-overlay"></div>
+    <div class="bg-glow"></div>
+  </div>
+
+  <!-- MAIN SCROLLABLE WRAPPER -->
+  <div class="page-scroll">
+
+    <!-- 1. HEADER (Sticky Top Navigation) -->
+    <header class="header">
+      <div class="header-inner">
+        
+        <!-- Logo Button (Scroll to top) -->
+        <a href="#hero" class="logo-btn" id="logoBtn" title="Back to top" aria-label="UmbraOS Logo">
+          <span class="logo-text">U</span>
+        </a>
+
+        <!-- Glassmorphic Nav Pill (Direct Section Scroll) -->
+        <nav class="nav-pill" aria-label="Main Navigation">
+          <button class="nav-link active" data-target="section-agent" id="navAgent">
+            <i class="fa-regular fa-comment-dots" style="margin-right: 4px; font-size: 11px;"></i>
+            <span>Chat</span>
+          </button>
+          <button class="nav-link" data-target="section-brain" id="navBrain">
+            <span>Brain</span>
+          </button>
+          <button class="nav-link" data-target="section-vault" id="navVault">
+            <span>Vault</span>
+          </button>
+          <button class="nav-link" data-target="section-skills" id="navSkills">
+            <span>Skills</span>
+          </button>
+          <button class="nav-link" data-target="section-settings" id="navSettings">
+            <span>Settings</span>
+          </button>
+        </nav>
+
+        <!-- Sign In Button -->
+        <button class="btn-signin" id="signInBtn" aria-label="Sign in to UmbraOS">
+          <i class="fa-solid fa-arrow-right-to-bracket"></i>
+          <span>Sign In</span>
+        </button>
+
+      </div>
+    </header>
+
+    <!-- 2. HERO SECTION (STARTING WITH THE UMBRA BAR CHAT DOCK) -->
+    <main class="hero" id="hero">
+
+      <!-- Trust Row -->
+      <div class="trust-row" id="trustRow">
+        <div class="avatar-stack">
+          <button class="avatar-ring a1" id="avatarMicrosoft" title="Click to view Microsoft Engineer review">
+            <div class="avatar-inner">
+              <i class="fa-brands fa-microsoft"></i>
+            </div>
+          </button>
+          <button class="avatar-ring a2" id="avatarAmazon" title="Click to view Amazon Builder review">
+            <div class="avatar-inner">
+              <i class="fa-brands fa-amazon"></i>
+            </div>
+          </button>
+          <button class="avatar-ring a3" id="avatarGoogle" title="Click to view Google Engineer review">
+            <div class="avatar-inner">
+              <i class="fa-brands fa-google"></i>
+            </div>
+          </button>
+        </div>
+
+        <div class="trust-badge">
+          <div class="trust-stars">
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+          </div>
+          <span class="trust-text">Loved by 4,200+ builders & engineers</span>
+        </div>
+      </div>
+
+      <!-- Hero Headline -->
+      <h1 class="hero-title">
+        THE INTELLIGENT<br />
+        <span class="gradient-text">WORKSPACE OS</span>
+      </h1>
+
+      <!-- Hero Subtitle -->
+      <p class="hero-desc">
+        Zero cloud lock-in. 100% local-first memory. A speech-to-speech desktop AI agent that remembers your context, executes complex workflows, and amplifies human intelligence.
+      </p>
+
+      <!-- HERO CENTERPIECE: THE UMBRA BAR CHAT DOCK (PROMINENT AT THE START) -->
+      <div class="hero-umbra-dock-wrap" id="heroDockWrap">
+        
+        <!-- Status Indicator Orb -->
+        <div class="status-orb-wrap" id="statusOrb" title="Umbra Agent State: Idle (Click to cycle states)">
+          <span class="orb-ping" id="orbPing"></span>
+          <div class="orb-core" id="orbCore"></div>
+        </div>
+
+        <!-- Chat Input Dock -->
+        <div class="border-beam-card hero-beam-card">
+          <div class="chat-dock hero-chat-dock" id="chatDock">
+            
+            <!-- Mention / At Chip -->
+            <button type="button" class="dock-chip chip-mention" id="chipMention" title="Mention or reference file (@)">
+              <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none">
+                <path
+                  d="M10.4 5.59963V8.59962C10.4 9.07701 10.5896 9.53485 10.9272 9.87242C11.2648 10.21 11.7226 10.3996 12.2 10.3996C12.6774 10.3996 13.1352 10.21 13.4728 9.87242C13.8104 9.53485 14 9.07701 14 8.59962V7.99962C13.9999 6.64544 13.5417 5.33111 12.7 4.27035C11.8582 3.20958 10.6823 2.46476 9.36359 2.15701C8.04484 1.84925 6.66076 1.99665 5.43641 2.57525C4.21206 3.15384 3.21944 4.1296 2.61996 5.34386C2.02048 6.55812 1.84939 7.93947 2.13451 9.26329C2.41963 10.5871 3.14419 11.7756 4.19038 12.6354C5.23657 13.4952 6.54286 13.9758 7.89684 13.9991C9.25083 14.0224 10.5729 13.587 11.648 12.7636M10.4 7.99962C10.4 9.32511 9.32549 10.3996 8 10.3996C6.67452 10.3996 5.6 9.32511 5.6 7.99962C5.6 6.67414 6.67452 5.59963 8 5.59963C9.32549 5.59963 10.4 6.67414 10.4 7.99962Z"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+
+            <!-- Input Box -->
+            <input
+              type="text"
+              class="dock-input"
+              id="dockInput"
+              placeholder="Ask Umbra, give tasks, or query screen… (Press ⌘K)"
+              autocomplete="off"
+              spellcheck="false"
+            />
+
+            <!-- Action Chips Row -->
+            <div class="dock-actions">
+              <button type="button" class="dock-chip" id="chipAgent" title="Select AI Agent Profile">
+                <span>Agent</span>
+                <i class="fa-solid fa-chevron-down chip-chevron"></i>
+              </button>
+
+              <button type="button" class="dock-chip chip-auto active" id="chipAuto" title="Voice Mode: Hands-free listening enabled">
+                <span class="auto-indicator"></span>
+                <span>Auto</span>
+                <i class="fa-solid fa-chevron-down chip-chevron"></i>
+              </button>
+
+              <button type="button" class="dock-chip chip-scan" id="chipScan" title="Analyze Current Screen (Vision AI)">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+
+              <button type="button" class="dock-send" id="dockSend" title="Send message (Enter)">
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none">
+                  <path d="M8 12.6667V3.33333M12.6667 8L8 3.33333L3.33333 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Quick Suggested Prompts Pill Row (Directly below the Umbra Bar) -->
+      <div class="prompt-suggestions-row">
+        <span class="suggestions-label">Try asking:</span>
+        <button class="prompt-chip" data-prompt="Analyze my screen context">"Analyze screen"</button>
+        <button class="prompt-chip" data-prompt="Show my memory knowledge graph">"Show memory graph"</button>
+        <button class="prompt-chip" data-prompt="Synthesize voice on port 3900">"Voice mode"</button>
+      </div>
+
+      <!-- Hero CTA Buttons -->
+      <div class="hero-actions">
+        <button class="btn-primary" id="downloadBtn">
+          <span class="btn-glow"></span>
+          <i class="fa-solid fa-download"></i>
+          <span>Download App</span>
+          <span class="btn-badge">v1.4.0</span>
+        </button>
+        <button class="btn-secondary" id="demoBtn">
+          <i class="fa-solid fa-play"></i>
+          <span>Watch 60s Demo</span>
+        </button>
+      </div>
+
+      <!-- Interactive Reactions Bar -->
+      <div class="reactions-bar" aria-label="Community Reactions">
+        <button class="reaction-pill" data-type="fire" title="Awesome concept!">
+          <span class="reaction-emoji">🔥</span>
+          <span class="reaction-count">4,281</span>
+        </button>
+        <button class="reaction-pill" data-type="rocket" title="Super fast!">
+          <span class="reaction-emoji">🚀</span>
+          <span class="reaction-count">1,894</span>
+        </button>
+        <button class="reaction-pill" data-type="heart" title="Love local-first!">
+          <span class="reaction-emoji">💜</span>
+          <span class="reaction-count">3,620</span>
+        </button>
+        <button class="reaction-pill" data-type="bot" title="Agent intelligence!">
+          <span class="reaction-emoji">🤖</span>
+          <span class="reaction-count">9,415</span>
+        </button>
+      </div>
+
+      <!-- Platform Tags -->
+      <div class="platform-meta">
+        <span><i class="fa-brands fa-apple"></i> macOS</span>
+        <span class="meta-dot">·</span>
+        <span><i class="fa-brands fa-windows"></i> Windows</span>
+        <span class="meta-dot">·</span>
+        <span><i class="fa-brands fa-linux"></i> Linux</span>
+        <span class="meta-dot">·</span>
+        <span class="meta-highlight"><i class="fa-solid fa-shield-halved"></i> Local First & Open Source</span>
+      </div>
+
+    </main>
+
+    <!-- 3. STATS SECTION -->
+    <section class="stats" id="statsSection" aria-label="UmbraOS Key Metrics">
+      <div class="stat-card" id="cardPrivacy">
+        <div class="stat-glow"></div>
+        <div class="stat-val" data-target="100">100%</div>
+        <div class="stat-label">
+          <i class="fa-solid fa-lock"></i>
+          <span>Local Privacy</span>
+        </div>
+      </div>
+
+      <div class="stat-card" id="cardLatency">
+        <div class="stat-glow"></div>
+        <div class="stat-val"><span class="stat-sym">&lt; </span><span data-target="12">12</span>ms</div>
+        <div class="stat-label">
+          <i class="fa-solid fa-bolt"></i>
+          <span>Voice Latency</span>
+        </div>
+      </div>
+
+      <div class="stat-card" id="cardMemory">
+        <div class="stat-glow"></div>
+        <div class="stat-val">∞</div>
+        <div class="stat-label">
+          <i class="fa-solid fa-brain"></i>
+          <span>Memory Journal</span>
+        </div>
+      </div>
+
+      <div class="stat-card" id="cardEngines">
+        <div class="stat-glow"></div>
+        <div class="stat-val" data-target="5">5+</div>
+        <div class="stat-label">
+          <i class="fa-solid fa-microchip"></i>
+          <span>AI Engines</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. DEDICATED SECTIONS FOR TOP NAV LINKS (DIRECT SCROLL TARGETS) -->
+    
+    <!-- SECTION 1: AGENT / CHAT -->
+    <section class="module-showcase" id="section-agent">
+      <div class="module-card">
+        <div class="module-header">
+          <div class="module-badge"><i class="fa-regular fa-comment-dots"></i> AGENT CHAT PANEL</div>
+          <h2 class="module-title">Local Speech-to-Speech Agent</h2>
+          <p class="module-desc">Powered by Google Gemini 2.0 Flash with automatic fallback to local VoiceStudio and voicebox on ports 3900 & 5000.</p>
+        </div>
+        <div class="module-preview">
+          <div class="preview-chat-box" id="liveChatStream">
+            <div class="chat-msg user">
+              <span class="chat-sender">You</span>
+              <p>Umbra, analyze my active VS Code project and find why the API fallback triggered.</p>
+            </div>
+            <div class="chat-msg ai">
+              <span class="chat-sender"><i class="fa-solid fa-robot"></i> Umbra</span>
+              <p>Inspected your project files: Gemini Flash received rate-limit 429. Automatically switched to local failover engine without dropping your conversation context.</p>
+              <div class="chat-chips">
+                <span class="chip-tag"><i class="fa-solid fa-check"></i> Fallback Handled</span>
+                <span class="chip-tag"><i class="fa-solid fa-bolt"></i> Latency: 9ms</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: BRAIN -->
+    <section class="module-showcase" id="section-brain">
+      <div class="module-card">
+        <div class="module-header">
+          <div class="module-badge"><i class="fa-solid fa-brain"></i> BRAIN GRAPH</div>
+          <h2 class="module-title">Continuous Memory & Knowledge Graph</h2>
+          <p class="module-desc">Every conversation extracts facts automatically. Nodes link ideas, personal preferences, and workspace facts stored locally in markdown.</p>
+        </div>
+        <div class="module-preview">
+          <div class="graph-visual">
+            <div class="graph-node center-node">
+              <i class="fa-solid fa-brain"></i>
+              <span>Your Memory</span>
+            </div>
+            <div class="graph-node node-1">
+              <i class="fa-solid fa-code"></i>
+              <span>Active Projects</span>
+            </div>
+            <div class="graph-node node-2">
+              <i class="fa-solid fa-user-tag"></i>
+              <span>Extracted Facts</span>
+            </div>
+            <div class="graph-node node-3">
+              <i class="fa-solid fa-calendar-check"></i>
+              <span>Meeting Recall</span>
+            </div>
+            <div class="graph-link link-1"></div>
+            <div class="graph-link link-2"></div>
+            <div class="graph-link link-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: VAULT -->
+    <section class="module-showcase" id="section-vault">
+      <div class="module-card">
+        <div class="module-header">
+          <div class="module-badge"><i class="fa-solid fa-vault"></i> LOCAL VAULT</div>
+          <h2 class="module-title">Zero Telemetry Local Storage</h2>
+          <p class="module-desc">All conversations, journals, and credentials live on your hard drive. No vendor lock-in, fully readable markdown files.</p>
+        </div>
+        <div class="module-preview">
+          <div class="vault-file-tree">
+            <div class="tree-item"><i class="fa-solid fa-folder-open"></i> <span>/UmbraVault/</span></div>
+            <div class="tree-subitem"><i class="fa-regular fa-file-lines"></i> <span>about_user.md</span> <span class="file-tag">Profile Facts</span></div>
+            <div class="tree-subitem"><i class="fa-regular fa-file-code"></i> <span>workspace_journal.jsonl</span> <span class="file-tag">Encrypted</span></div>
+            <div class="tree-subitem"><i class="fa-solid fa-key"></i> <span>credentials.vault</span> <span class="file-tag">Local Only</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: SKILLS -->
+    <section class="module-showcase" id="section-skills">
+      <div class="module-card">
+        <div class="module-header">
+          <div class="module-badge"><i class="fa-solid fa-wand-magic-sparkles"></i> AGENT SKILLS</div>
+          <h2 class="module-title">Autonomous Desktop Actions</h2>
+          <p class="module-desc">Give Umbra permissions to query your screen with vision AI, run terminal commands, and control external hardware tools.</p>
+        </div>
+        <div class="module-preview">
+          <div class="skills-grid-preview">
+            <div class="skill-item">
+              <i class="fa-solid fa-eye"></i>
+              <strong>Screen Vision</strong>
+              <span>Query active window contents</span>
+            </div>
+            <div class="skill-item">
+              <i class="fa-solid fa-terminal"></i>
+              <strong>Terminal Runner</strong>
+              <span>Execute build & test scripts</span>
+            </div>
+            <div class="skill-item">
+              <i class="fa-solid fa-microphone"></i>
+              <strong>Hands-free Voice</strong>
+              <span>Local voicebox STT/TTS</span>
+            </div>
+            <div class="skill-item">
+              <i class="fa-solid fa-network-wired"></i>
+              <strong>Hardware Connectors</strong>
+              <span>Smart devices & serial ports</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: SETTINGS -->
+    <section class="module-showcase" id="section-settings">
+      <div class="module-card">
+        <div class="module-header">
+          <div class="module-badge"><i class="fa-solid fa-gear"></i> SETTINGS & ENGINE CONFIG</div>
+          <h2 class="module-title">Custom AI & Voice Engine Routing</h2>
+          <p class="module-desc">Choose from Gemini, OpenAI, Anthropic, Groq, or 100% offline Ollama models. Configure VoiceStudio local ports with one click.</p>
+        </div>
+        <div class="module-preview">
+          <div class="settings-preview-row">
+            <div class="setting-item">
+              <span>Primary AI Engine</span>
+              <div class="setting-select">Google Gemini 2.0 Flash (Default)</div>
+            </div>
+            <div class="setting-item">
+              <span>Local Voice Server</span>
+              <div class="setting-select">VoiceStudio (Port 3900 Online)</div>
+            </div>
+            <div class="setting-item">
+              <span>Cloud Auth Sync</span>
+              <div class="setting-select">Supabase Managed Session</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <p>© 2026 UmbraOS Inc. Zero tracking · 100% Local-First AI Architecture.</p>
+    </footer>
+
+  </div>
+
+  <!-- FLOATING INTERACTIVE TOAST / AI RESPONSE -->
+  <div class="ai-bubble" id="aiBubble" role="status" aria-live="polite">
+    <div class="ai-bubble-header">
+      <div class="ai-bubble-avatar">
+        <i class="fa-solid fa-robot"></i>
+      </div>
+      <span class="ai-bubble-title" id="aiBubbleTitle">Umbra Agent</span>
+      <span class="ai-bubble-badge" id="aiBubbleBadge">Local Gemini 2.0</span>
+      <button class="ai-bubble-close" id="aiBubbleClose" title="Dismiss">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="ai-bubble-body" id="aiBubbleBody">
+      Hi! I'm Umbra. I operate locally on your device with instant speech-to-speech and long-term memory recall. Try typing a prompt below or press ⌘K!
+    </div>
+  </div>
+
+  <!-- DOWNLOAD MODAL -->
+  <div class="modal-backdrop" id="downloadModal" aria-hidden="true">
+    <div class="modal-card">
+      <button class="modal-close" id="downloadModalClose" aria-label="Close modal">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="modal-header">
+        <div class="modal-logo"><i class="fa-solid fa-download"></i></div>
+        <h2 class="modal-title">Download UmbraOS</h2>
+        <p class="modal-desc">Select your operating system (v1.4.0 Public Beta)</p>
+      </div>
+      <div class="download-options">
+        <button class="download-item" data-os="mac">
+          <i class="fa-brands fa-apple"></i>
+          <div class="dl-info">
+            <strong>macOS (Universal)</strong>
+            <span>Apple Silicon & Intel DMG (118 MB)</span>
+          </div>
+          <i class="fa-solid fa-cloud-arrow-down dl-icon"></i>
+        </button>
+        <button class="download-item" data-os="windows">
+          <i class="fa-brands fa-windows"></i>
+          <div class="dl-info">
+            <strong>Windows (x64)</strong>
+            <span>Installer .exe with local engine support (124 MB)</span>
+          </div>
+          <i class="fa-solid fa-cloud-arrow-down dl-icon"></i>
+        </button>
+        <button class="download-item" data-os="linux">
+          <i class="fa-brands fa-linux"></i>
+          <div class="dl-info">
+            <strong>Linux (.AppImage / .deb)</strong>
+            <span>Ubuntu, Debian, Fedora & Arch (112 MB)</span>
+          </div>
+          <i class="fa-solid fa-cloud-arrow-down dl-icon"></i>
+        </button>
+      </div>
+      <div class="modal-footer">
+        <span>Requires no cloud subscription · Runs 100% offline</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMO VIDEO PLAYER MODAL -->
+  <div class="modal-backdrop" id="demoModal" aria-hidden="true">
+    <div class="modal-card modal-video-card">
+      <button class="modal-close" id="demoModalClose" aria-label="Close modal">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="modal-header">
+        <h2 class="modal-title">UmbraOS In Action (60s Interactive Preview)</h2>
+        <p class="modal-desc">See speech-to-speech recall, screen vision queries, and local memory graph.</p>
+      </div>
+      <div class="demo-video-wrap">
+        <video id="modalVideo" controls playsinline>
+          <source
+            src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260809_012548_ef22562c-c0ae-4816-ad9d-f8922af4e6a7.mp4"
+            type="video/mp4"
+          />
+        </video>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIGN IN MODAL -->
+  <div class="modal-backdrop" id="signInModal" aria-hidden="true">
+    <div class="modal-card">
+      <button class="modal-close" id="modalClose" aria-label="Close modal">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="modal-header">
+        <div class="modal-logo">U</div>
+        <h2 class="modal-title">Sign in to UmbraOS</h2>
+        <p class="modal-desc">Sync your memory vault and cloud integrations</p>
+      </div>
+
+      <form class="modal-form" id="signInForm" onsubmit="return false;">
+        <div class="form-group">
+          <label for="emailInput">Email Address</label>
+          <div class="input-wrap">
+            <i class="fa-regular fa-envelope"></i>
+            <input type="email" id="emailInput" placeholder="name@domain.com" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="passwordInput">Password</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock"></i>
+            <input type="password" id="passwordInput" placeholder="••••••••••••" required />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-modal-submit" id="modalSubmitBtn">
+          <span>Sign In with Supabase</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+
+        <div class="modal-footer">
+          <span>Zero telemetry on local chats · End-to-end encrypted</span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Floating Particle Container for Reactions -->
+  <div class="particle-canvas" id="particleCanvas" pointer-events="none"></div>
+
+  <!-- JavaScript -->
+  <script src="main.js"></script>
+</body>
+</html>
