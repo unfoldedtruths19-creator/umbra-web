@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 
   <!-- PWA Installable Metadata -->
   <meta name="theme-color" content="#080B10" />
@@ -676,10 +676,10 @@
 
         <div class="form-error" id="signInError" role="alert" hidden></div>
 
-        <!-- Cloudflare Turnstile — bot protection -->
-        <div id="turnstileWrap" class="turnstile-wrap" data-sitekey="1x00000000000000000000AA">
-          <div id="cfTurnstileWidget" class="cf-turnstile" data-sitekey="1x00000000000000000000AA" data-callback="onTurnstileSuccess" data-expired-callback="onTurnstileExpired" data-error-callback="onTurnstileError" data-theme="dark" data-size="normal"></div>
-          <p class="field-hint" id="turnstileHint" style="text-align:center;margin-top:6px;font-size:11px;color:rgba(255,255,255,0.45);">Protected by Cloudflare Turnstile</p>
+        <!-- Cloudflare Turnstile — disabled for now (email delivery fixed, was blocking). To enable, set data-sitekey to your real sitekey and enable in Supabase Dashboard → Auth → Security → Captcha -->
+        <div id="turnstileWrap" class="turnstile-wrap" data-sitekey="" hidden>
+          <div id="cfTurnstileWidget" class="cf-turnstile" data-sitekey="" data-callback="onTurnstileSuccess" data-expired-callback="onTurnstileExpired" data-error-callback="onTurnstileError" data-theme="dark" data-size="normal"></div>
+          <p class="field-hint" id="turnstileHint" style="text-align:center;margin-top:6px;font-size:11px;color:rgba(255,255,255,0.45);" hidden>Protected by Cloudflare Turnstile</p>
         </div>
 
         <div class="modal-footer">
@@ -756,11 +756,11 @@
   <div class="particle-canvas" id="particleCanvas" pointer-events="none"></div>
 
   <!-- Supabase (auth) — optional, see SUPABASE.md. If not configured, sign-in falls back to local mock. -->
-  <script src="supabase-config.js?v=9"></script>
+  <script src="supabase-config.js?v=10"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <!-- Cloudflare Turnstile — explicit render for reliable token handling -->
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   <!-- JavaScript -->
-  <script src="main.js?v=9"></script>
+  <script src="main.js?v=10"></script>
 </body>
 </html>
