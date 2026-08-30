@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 
   <!-- PWA Installable Metadata -->
   <meta name="theme-color" content="#080B10" />
@@ -668,7 +668,6 @@
               <span>Sign In</span>
               <i class="fa-solid fa-arrow-right"></i>
             </button>
-            <button type="button" class="btn-otp" id="sendEmailOtpBtn" title="Send 6-digit email code (requires verification ON in Supabase)">Send code</button>
           </div>
           <p class="form-hint">No account yet? Your first sign-in creates one automatically. Fake/disposable emails are blocked.</p>
         </div>
@@ -677,12 +676,10 @@
 
         <div class="form-error" id="signInError" role="alert" hidden></div>
 
-        <!-- Cloudflare Turnstile — bot protection (visible captcha) -->
-        <!-- Demo sitekey 1x00000000000000000000AA always passes (for testing). Replace with your real sitekey from https://dash.cloudflare.com/?to=/:account/turnstile -->
+        <!-- Cloudflare Turnstile — bot protection -->
         <div id="turnstileWrap" class="turnstile-wrap" data-sitekey="1x00000000000000000000AA">
           <div id="cfTurnstileWidget" class="cf-turnstile" data-sitekey="1x00000000000000000000AA" data-callback="onTurnstileSuccess" data-expired-callback="onTurnstileExpired" data-error-callback="onTurnstileError" data-theme="dark" data-size="normal"></div>
-          <div class="turnstile-placeholder" id="turnstilePlaceholder" hidden><i class="fa-solid fa-shield-halved"></i><span>Bot check — configure your Turnstile sitekey in index.html (replace demo key)</span></div>
-          <p class="field-hint" id="turnstileHint" style="text-align:center;margin-top:4px;">Protected by Cloudflare Turnstile — please complete the check above.</p>
+          <p class="field-hint" id="turnstileHint" style="text-align:center;margin-top:6px;font-size:11px;color:rgba(255,255,255,0.45);">Protected by Cloudflare Turnstile</p>
         </div>
 
         <div class="modal-footer">
@@ -759,11 +756,11 @@
   <div class="particle-canvas" id="particleCanvas" pointer-events="none"></div>
 
   <!-- Supabase (auth) — optional, see SUPABASE.md. If not configured, sign-in falls back to local mock. -->
-  <script src="supabase-config.js?v=8"></script>
+  <script src="supabase-config.js?v=9"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <!-- Cloudflare Turnstile — explicit render for reliable token handling -->
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   <!-- JavaScript -->
-  <script src="main.js?v=8"></script>
+  <script src="main.js?v=9"></script>
 </body>
 </html>
