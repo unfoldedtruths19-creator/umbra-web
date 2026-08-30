@@ -166,6 +166,72 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ----------------------------------------------------
+  // Cloudflare Turnstile — captcha handling (explicit render)
+  // ----------------------------------------------------
+  window.turnstileToken = window.turnstileToken || null;
+  window.turnstileWidgetId = null;
+  window.onTurnstileSuccess = function (token) {
+    window.turnstileToken = token;
+    if (signInErrorEl) { signInErrorEl.hidden = true; signInErrorEl.textContent = ''; }
+  };
+  window.onTurnstileExpired = function () { window.turnstileToken = null; };
+  window.onTurnstileError = function () { window.turnstileToken = null; };
+  function renderTurnstile() {
+    const wrap = document.getElementById('turnstileWrap');
+    const widgetEl = document.getElementById('cfTurnstileWidget');
+    if (!wrap || !widgetEl) return;
+    const sitekey = (wrap.dataset.sitekey || widgetEl.dataset.sitekey || '').trim();
+    if (!sitekey || sitekey === 'YOUR_SITEKEY_HERE' || sitekey === '') {
+      wrap.hidden = true;
+      return;
+    }
+    wrap.hidden = false;
+    const placeholder = document.getElementById('turnstilePlaceholder');
+    if (placeholder) placeholder.hidden = true;
+    if (!window.turnstile) return;
+    try {
+      if (window.turnstileWidgetId !== null) {
+        try { window.turnstile.reset(window.turnstileWidgetId); } catch {}
+        return;
+      }
+      widgetEl.dataset.sitekey = sitekey;
+      // Clear any previous content
+      widgetEl.innerHTML = '';
+      window.turnstileWidgetId = window.turnstile.render(widgetEl, {
+        sitekey,
+        callback: window.onTurnstileSuccess,
+        'expired-callback': window.onTurnstileExpired,
+        'error-callback': window.onTurnstileError,
+        theme: 'dark',
+        size: 'normal',
+      });
+    } catch (e) {
+      console.warn('Turnstile render failed', e);
+    }
+  }
+  function resetTurnstile() {
+    window.turnstileToken = null;
+    try {
+      if (window.turnstile && window.turnstileWidgetId !== null) window.turnstile.reset(window.turnstileWidgetId);
+      else {
+        const input = document.querySelector('[name="cf-turnstile-response"]');
+        if (input) input.value = '';
+      }
+    } catch {}
+  }
+  // Poll for Turnstile API (loaded async) then render
+  let turnstilePoll = setInterval(() => {
+    if (window.turnstile) {
+      clearInterval(turnstilePoll);
+      renderTurnstile();
+    }
+  }, 400);
+  setTimeout(() => clearInterval(turnstilePoll), 12000);
+  // Expose for modal open hook
+  window.renderTurnstile = renderTurnstile;
+  window.resetTurnstile = resetTurnstile;
+
+  // ----------------------------------------------------
   // 2. Direct Smooth Scrolling for Top Navigation Tabs
   // ----------------------------------------------------
   navLinks.forEach((link) => {
@@ -369,11 +435,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // ---------- Anti-fake / verification config ----------
   function resetVerifyPanels() {
     const e = document.getElementById('emailVerifyPanel'); if (e) e.hidden = true;
-    const p = document.getElementById('phoneVerifyPanel'); if (p) p.hidden = true;
     const form = document.getElementById('signInForm'); if (form) form.hidden = false;
     const oauthRow = document.querySelector('.oauth-row'); if (oauthRow) oauthRow.style.display = '';
     const divider = document.querySelector('.auth-divider'); if (divider) divider.style.display = '';
-    const tabs = document.querySelector('.auth-tabs'); if (tabs) tabs.style.display = '';
   }
 
   // ----------------------------------------------------
@@ -384,6 +448,10 @@ document.addEventListener('DOMContentLoaded', () => {
     installGuideModal?.classList.remove('open');
     if (modalVideo) modalVideo.pause();
     resetVerifyPanels();
+    // Reset captcha token when modal closes so next open requires fresh check
+    if (window.resetTurnstile) {
+      try { window.resetTurnstile(); } catch {}
+    }
   }
 
   // ---------- Anti-fake helpers ----------
@@ -412,34 +480,21 @@ document.addEventListener('DOMContentLoaded', () => {
     else showAiBubble('Sign-in Failed', escapeHtml(msg), 'Error');
   }
   function setVerifyMode(which) {
-    // which: 'email' | 'phone' | null (back to form)
+    // which: 'email' | null (back to form)
     const emailPanel = document.getElementById('emailVerifyPanel');
-    const phonePanel = document.getElementById('phoneVerifyPanel');
     const form = document.getElementById('signInForm');
     const oauthRow = document.querySelector('.oauth-row');
     const divider = document.querySelector('.auth-divider');
-    const tabs = document.querySelector('.auth-tabs');
     if (which === 'email') {
       if (form) form.hidden = true;
       if (oauthRow) oauthRow.style.display = 'none';
       if (divider) divider.style.display = 'none';
-      if (tabs) tabs.style.display = 'none';
       if (emailPanel) emailPanel.hidden = false;
-      if (phonePanel) phonePanel.hidden = true;
-    } else if (which === 'phone') {
-      if (form) form.hidden = true;
-      if (oauthRow) oauthRow.style.display = 'none';
-      if (divider) divider.style.display = 'none';
-      if (tabs) tabs.style.display = 'none';
-      if (phonePanel) phonePanel.hidden = false;
-      if (emailPanel) emailPanel.hidden = true;
     } else {
       if (form) form.hidden = false;
       if (oauthRow) oauthRow.style.display = '';
       if (divider) divider.style.display = '';
-      if (tabs) tabs.style.display = '';
       if (emailPanel) emailPanel.hidden = true;
-      if (phonePanel) phonePanel.hidden = true;
     }
   }
 
@@ -460,19 +515,21 @@ document.addEventListener('DOMContentLoaded', () => {
     setVerifyMode(null);
     signInModal.classList.add('open');
     document.getElementById('emailInput')?.focus();
-    // Proactive hints: OAuth OFF + email autoconfirm status
+    // Render Turnstile captcha when modal opens (visible widget)
+    setTimeout(() => { if (window.renderTurnstile) window.renderTurnstile(); }, 150);
+    // Proactive hints: Google OFF + email autoconfirm status
     if (supabaseClient && !sessionStorage.getItem('umbra-oauth-hint-shown')) {
       fetch(`${umbraSupabase.url}/auth/v1/settings`, { headers: { apikey: umbraSupabase.anonKey } })
         .then(r => r.json()).then(j => {
           const ext = j?.external || {};
-          const allOff = !ext.google && !ext.github && !ext.apple;
-          if (allOff) {
+          const googleOff = !ext.google;
+          if (googleOff) {
             const hintHost = document.querySelector('.oauth-row');
             if (hintHost && !document.getElementById('oauthHint')) {
               const hint = document.createElement('div');
               hint.id = 'oauthHint';
               hint.style.cssText = 'font-size:11px;line-height:1.4;color:rgba(255,255,255,0.55);text-align:center;padding:6px 0 0;';
-              hint.innerHTML = 'Google / GitHub / Apple are <b style="color:#ff8a8c">OFF</b> in Supabase — enable them in Dashboard → Auth → Providers (see <code>SUPABASE.md §4b</code>). Email sign-in works now.';
+              hint.innerHTML = 'Google sign-in is <b style="color:#ff8a8c">OFF</b> in Supabase — enable it in Dashboard → Auth → Providers → Google (see <code>SUPABASE.md §4b</code>). Email sign-in works now.';
               hintHost.insertAdjacentElement('afterend', hint);
             }
           }
@@ -492,30 +549,19 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   modalClose?.addEventListener('click', () => { setVerifyMode(null); closeAllModals(); });
 
-  // Tabs Email / Phone
-  document.querySelectorAll('.auth-tab').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.auth-tab').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
-      btn.classList.add('active'); btn.setAttribute('aria-selected','true');
-      const tab = btn.dataset.tab;
-      const emailPanel = document.getElementById('authEmailPanel');
-      const phonePanel = document.getElementById('authPhonePanel');
-      if (tab === 'phone') {
-        if (emailPanel) emailPanel.hidden = true;
-        if (phonePanel) phonePanel.hidden = false;
-        if (signInErrorEl) { signInErrorEl.hidden = true; }
-      } else {
-        if (emailPanel) emailPanel.hidden = false;
-        if (phonePanel) phonePanel.hidden = true;
-        if (signInErrorEl) { signInErrorEl.hidden = true; }
-      }
-    });
-  });
-
-  // OAuth — Google / GitHub / Apple (verified identities block fakes)
+  // OAuth — Google (verified identities block fakes)
   async function oauth(provider) {
     if (checkHoneypot()) { showAuthError('Bot detected.'); return; }
     if (!checkRateLimit()) { showAuthError('Too many attempts — wait 10 minutes.'); return; }
+    // Cloudflare Turnstile — require captcha if configured
+    {
+      const tsWrap = document.getElementById('turnstileWrap');
+      const sitekey = tsWrap?.dataset.sitekey?.trim() || '';
+      if (sitekey && sitekey !== 'YOUR_SITEKEY_HERE') {
+        const token = window.turnstileToken || document.querySelector('[name="cf-turnstile-response"]')?.value || '';
+        if (!token) { showAuthError('Please complete the Cloudflare captcha to continue.'); return; }
+      }
+    }
     if (!supabaseClient) {
       showAuthError('OAuth requires Supabase. Configure Project Settings → Auth → Providers → ' + provider + ' (see SUPABASE.md).');
       return;
@@ -535,7 +581,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (error) {
         let msg = error.message || 'OAuth failed';
         if (/provider.*disabled|not enabled|unsupported provider/i.test(msg)) {
-          msg += ' — Enable this provider in Supabase Dashboard → Authentication → Providers → ' + provider + ' (see SUPABASE.md §4b). Current project has google/apple/github = OFF.';
+          msg += ' — Enable Google in Supabase Dashboard → Authentication → Providers → Google (see SUPABASE.md §4b).';
         }
         if (/redirect.*not allowed|redirect_uri_mismatch/i.test(msg)) {
           msg += ' — Add ' + redirectTo + ' to Supabase Dashboard → Authentication → URL Configuration → Redirect URLs.';
@@ -554,8 +600,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
   document.getElementById('oauthGoogle')?.addEventListener('click', () => oauth('google'));
-  document.getElementById('oauthGithub')?.addEventListener('click', () => oauth('github'));
-  document.getElementById('oauthApple')?.addEventListener('click', () => oauth('apple'));
 
   // Email OTP — send
   document.getElementById('sendEmailOtpBtn')?.addEventListener('click', async () => {
@@ -565,12 +609,22 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isDisposableEmail(email)) { showAuthError('Disposable email addresses are not allowed. Use your real email.'); return; }
     if (!checkRateLimit()) { showAuthError('Too many attempts — wait 10 minutes.'); return; }
     if (!supabaseClient) { showAuthError('Email code requires Supabase. Enable Auth → Email in Dashboard, or use password sign-in (local mock).'); return; }
+    // Turnstile captcha check
+    {
+      const tsWrap = document.getElementById('turnstileWrap');
+      const sitekey = tsWrap?.dataset.sitekey?.trim() || '';
+      if (sitekey && sitekey !== 'YOUR_SITEKEY_HERE') {
+        const token = window.turnstileToken || document.querySelector('[name="cf-turnstile-response"]')?.value || '';
+        if (!token) { showAuthError('Please complete the captcha to continue.'); return; }
+      }
+    }
     if (signInErrorEl) { signInErrorEl.hidden = true; }
     const btn = document.getElementById('sendEmailOtpBtn'); if (btn) btn.disabled = true;
     try {
+      const captchaToken = window.turnstileToken || undefined;
       const { error } = await supabaseClient.auth.signInWithOtp({
         email,
-        options: { shouldCreateUser: true, emailRedirectTo: window.location.origin + window.location.pathname }
+        options: { shouldCreateUser: true, emailRedirectTo: window.location.origin + window.location.pathname, captchaToken }
       });
       if (error) { showAuthError(error.message); return; }
       pendingVerifyEmail = email;
@@ -621,12 +675,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!email || !supabaseClient) return;
     if (!checkRateLimit()) { const el = document.getElementById('emailVerifyError'); if (el) { el.textContent = 'Too many attempts — wait 10 minutes.'; el.hidden = false; } return; }
     const btn = document.getElementById('resendEmailCodeBtn'); if (btn) btn.disabled = true;
+    // Turnstile check for resend
+    const captchaTokenResend = window.turnstileToken || document.querySelector('[name="cf-turnstile-response"]')?.value || '';
     try {
       if (pendingVerifyType === 'signup') {
-        const { error } = await supabaseClient.auth.resend({ type: 'signup', email, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
+        const { error } = await supabaseClient.auth.resend({ type: 'signup', email, options: { emailRedirectTo: window.location.origin + window.location.pathname, captchaToken: captchaTokenResend || undefined } });
         if (error) throw error;
       } else {
-        const { error } = await supabaseClient.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+        const { error } = await supabaseClient.auth.signInWithOtp({ email, options: { shouldCreateUser: true, captchaToken: captchaTokenResend || undefined } });
         if (error) throw error;
       }
       showAiBubble('Resent', `New code sent to <strong>${escapeHtml(email)}</strong>.`, 'Check Email');
@@ -634,46 +690,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const el = document.getElementById('emailVerifyError'); if (el) { el.textContent = err instanceof Error ? err.message : 'Resend failed'; el.hidden = false; }
     } finally { if (btn) btn.disabled = false; }
   });
-
-  // Phone OTP — send (SMS via Supabase + Twilio — configure Dashboard → Auth → SMS)
-  document.getElementById('sendPhoneOtpBtn')?.addEventListener('click', async () => {
-    const phone = (document.getElementById('phoneInput')?.value || '').trim();
-    if (checkHoneypot()) { showAuthError('Bot detected.'); return; }
-    if (!phone || !/^\+[1-9]\d{7,14}$/.test(phone.replace(/\s/g,''))) { showAuthError('Enter phone as +1XXXXXXXXXX (E.164). Example: +15550101234'); return; }
-    if (!checkRateLimit()) { showAuthError('Too many attempts — wait 10 minutes.'); return; }
-    if (!supabaseClient) { showAuthError('Phone SMS requires Supabase + Twilio. Configure Dashboard → Auth → SMS (Twilio) or use email sign-in.'); return; }
-    if (signInErrorEl) signInErrorEl.hidden = true;
-    const btn = document.getElementById('sendPhoneOtpBtn'); if (btn) btn.disabled = true;
-    try {
-      const { error } = await supabaseClient.auth.signInWithOtp({ phone });
-      if (error) { showAuthError(error.message); return; }
-      const addrEl = document.getElementById('phoneVerifyAddr'); if (addrEl) addrEl.textContent = phone;
-      setVerifyMode('phone');
-      showAiBubble('SMS Sent', `Code sent to <strong>${escapeHtml(phone)}</strong>.`, 'Check Phone');
-      document.getElementById('phoneOtpCode')?.focus();
-    } catch (err) {
-      showAuthError(err instanceof Error ? err.message : 'Failed to send SMS');
-    } finally { if (btn) btn.disabled = false; }
-  });
-  document.getElementById('verifyPhoneOtpBtn')?.addEventListener('click', async () => {
-    const phone = (document.getElementById('phoneVerifyAddr')?.textContent || document.getElementById('phoneInput')?.value || '').trim();
-    const token = (document.getElementById('phoneOtpCode')?.value || '').trim();
-    const errEl = document.getElementById('phoneVerifyError');
-    if (errEl) errEl.hidden = true;
-    if (!/^\d{6}$/.test(token)) { if (errEl) { errEl.textContent = 'Enter the 6-digit SMS code.'; errEl.hidden = false; } return; }
-    if (!supabaseClient) { if (errEl) { errEl.textContent = 'Supabase not configured.'; errEl.hidden = false; } return; }
-    const btn = document.getElementById('verifyPhoneOtpBtn'); if (btn) btn.disabled = true;
-    try {
-      const { error } = await supabaseClient.auth.verifyOtp({ phone, token, type: 'sms' });
-      if (error) { if (errEl) { errEl.textContent = error.message; errEl.hidden = false; } return; }
-      setVerifyMode(null); closeAllModals();
-      showAiBubble('Verified!', `Phone <strong>${escapeHtml(phone)}</strong> verified — signed in.`, 'Verified');
-    } catch (err) {
-      if (errEl) { errEl.textContent = err instanceof Error ? err.message : 'Verification failed'; errEl.hidden = false; }
-    } finally { if (btn) btn.disabled = false; }
-  });
-  document.getElementById('backToPhoneBtn')?.addEventListener('click', () => setVerifyMode(null));
-  document.getElementById('phoneOtpCode')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('verifyPhoneOtpBtn')?.click(); });
 
   signInForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -688,12 +704,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isDisposableEmail(email)) { showAuthError('Disposable email addresses are not allowed. Use your real email.'); return; }
     if (password.length < 6) { showAuthError('Password must be at least 6 characters.'); return; }
     if (!checkRateLimit()) { showAuthError('Too many attempts — wait 10 minutes.'); return; }
-    // Turnstile if configured: require token
+    // Cloudflare Turnstile — require token if sitekey configured
     const tsWrap = document.getElementById('turnstileWrap');
-    const sitekey = tsWrap?.dataset.sitekey || '';
-    if (sitekey) {
-      const token = window.turnstileToken || (document.querySelector('[name="cf-turnstile-response"]')?.value || '');
-      if (!token) { showAuthError('Complete the bot check to continue.'); return; }
+    const sitekey = (tsWrap?.dataset.sitekey || '').trim();
+    const captchaToken = window.turnstileToken || document.querySelector('[name="cf-turnstile-response"]')?.value || '';
+    if (sitekey && sitekey !== 'YOUR_SITEKEY_HERE' && sitekey !== '') {
+      if (!captchaToken) { showAuthError('Please complete the Cloudflare captcha to continue.'); return; }
     }
     if (!supabaseClient) {
       // Local-only fallback — no Supabase required. Stores session locally.
@@ -708,11 +724,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const originalLabel = labelEl?.textContent || 'Sign In';
     if (labelEl) labelEl.textContent = 'Signing in…';
     try {
-      let { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      let { data, error } = await supabaseClient.auth.signInWithPassword({ email, password, options: { captchaToken: captchaToken || undefined } });
       if (error && /invalid login credentials/i.test(error.message || '')) {
         const signup = await supabaseClient.auth.signUp({
           email, password,
-          options: { emailRedirectTo: window.location.origin + window.location.pathname }
+          options: { emailRedirectTo: window.location.origin + window.location.pathname, captchaToken: captchaToken || undefined }
         });
         error = signup.error; data = signup.data;
         if (!error) {
@@ -741,7 +757,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (error) {
         if (/email not confirmed/i.test(error.message)) {
           // User signed up previously but never clicked the link — resend
-          try { await supabaseClient.auth.resend({ type: 'signup', email, options: { emailRedirectTo: window.location.origin + window.location.pathname } }); } catch {}
+          try { await supabaseClient.auth.resend({ type: 'signup', email, options: { emailRedirectTo: window.location.origin + window.location.pathname, captchaToken: captchaToken || undefined } }); } catch {}
           pendingVerifyEmail = email;
           pendingVerifyType = 'signup';
           const addrEl = document.getElementById('emailVerifyAddr'); if (addrEl) addrEl.textContent = email;
@@ -764,6 +780,8 @@ document.addEventListener('DOMContentLoaded', () => {
     } finally {
       if (modalSubmitBtn) modalSubmitBtn.disabled = false;
       if (labelEl) labelEl.textContent = originalLabel;
+      // Reset captcha for next attempt (tokens are single-use)
+      if (window.resetTurnstile) try { window.resetTurnstile(); } catch {}
     }
   });
 

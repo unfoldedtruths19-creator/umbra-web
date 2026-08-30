@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 
   <!-- PWA Installable Metadata -->
   <meta name="theme-color" content="#080B10" />
@@ -631,26 +631,14 @@
         <p class="modal-desc">Sync your memory vault and cloud integrations</p>
       </div>
 
-      <!-- OAuth — one-tap verified identities (blocks fake emails) -->
+      <!-- OAuth — Google only -->
       <div class="oauth-row">
-        <button type="button" class="oauth-btn oauth-google" data-provider="google" id="oauthGoogle" aria-label="Continue with Google">
-          <i class="fa-brands fa-google"></i><span>Google</span>
-        </button>
-        <button type="button" class="oauth-btn oauth-github" data-provider="github" id="oauthGithub" aria-label="Continue with GitHub">
-          <i class="fa-brands fa-github"></i><span>GitHub</span>
-        </button>
-        <button type="button" class="oauth-btn oauth-apple" data-provider="apple" id="oauthApple" aria-label="Continue with Apple">
-          <i class="fa-brands fa-apple"></i><span>Apple</span>
+        <button type="button" class="oauth-btn oauth-google" data-provider="google" id="oauthGoogle" aria-label="Continue with Google" style="width:100%">
+          <i class="fa-brands fa-google"></i><span>Continue with Google</span>
         </button>
       </div>
 
-      <div class="auth-divider"><span>or continue with</span></div>
-
-      <!-- Email / Phone tabs -->
-      <div class="auth-tabs" role="tablist">
-        <button type="button" class="auth-tab active" data-tab="email" role="tab" aria-selected="true">Email</button>
-        <button type="button" class="auth-tab" data-tab="phone" role="tab" aria-selected="false">Phone</button>
-      </div>
+      <div class="auth-divider"><span>or continue with email</span></div>
 
       <form class="modal-form" id="signInForm" onsubmit="return false;">
         <!-- Honeypot — bots fill it, humans don't -->
@@ -682,27 +670,16 @@
           <p class="form-hint">No account yet? Your first sign-in creates one automatically. Fake/disposable emails are blocked.</p>
         </div>
 
-        <!-- Phone tab -->
-        <div id="authPhonePanel" hidden>
-          <div class="form-group">
-            <label for="phoneInput">Phone Number (SMS verification)</label>
-            <div class="input-wrap">
-              <i class="fa-solid fa-mobile-screen-button"></i>
-              <input type="tel" id="phoneInput" placeholder="+1 555 010 1234" autocomplete="tel" />
-            </div>
-            <p class="field-hint">US format: +1XXXXXXXXXX · SMS via Supabase + Twilio (configure in Dashboard → Auth → SMS)</p>
-          </div>
-          <div class="form-actions-row">
-            <button type="button" class="btn-otp" id="sendPhoneOtpBtn" style="flex:1">Send SMS code</button>
-          </div>
-          <p class="form-hint">Phone verification blocks bulk fake accounts — each number is verified by SMS.</p>
-        </div>
+
 
         <div class="form-error" id="signInError" role="alert" hidden></div>
 
-        <!-- Cloudflare Turnstile placeholder — add your sitekey to enable bot protection -->
-        <div id="turnstileWrap" class="turnstile-wrap" data-sitekey="" hidden>
-          <div class="turnstile-placeholder"><i class="fa-solid fa-shield-halved"></i><span>Bot check — configure Turnstile sitekey in index.html to enable</span></div>
+        <!-- Cloudflare Turnstile — bot protection (visible captcha) -->
+        <!-- Demo sitekey 1x00000000000000000000AA always passes (for testing). Replace with your real sitekey from https://dash.cloudflare.com/?to=/:account/turnstile -->
+        <div id="turnstileWrap" class="turnstile-wrap" data-sitekey="1x00000000000000000000AA">
+          <div id="cfTurnstileWidget" class="cf-turnstile" data-sitekey="1x00000000000000000000AA" data-callback="onTurnstileSuccess" data-expired-callback="onTurnstileExpired" data-error-callback="onTurnstileError" data-theme="dark" data-size="normal"></div>
+          <div class="turnstile-placeholder" id="turnstilePlaceholder" hidden><i class="fa-solid fa-shield-halved"></i><span>Bot check — configure your Turnstile sitekey in index.html (replace demo key)</span></div>
+          <p class="field-hint" id="turnstileHint" style="text-align:center;margin-top:4px;">Protected by Cloudflare Turnstile — please complete the check above.</p>
         </div>
 
         <div class="modal-footer">
@@ -728,17 +705,7 @@
         <div class="form-error" id="emailVerifyError" role="alert" hidden></div>
       </div>
 
-      <!-- Phone OTP verify panel -->
-      <div id="phoneVerifyPanel" class="verify-panel" hidden>
-        <h3 class="verify-title"><i class="fa-solid fa-mobile-screen-button"></i> Enter SMS code</h3>
-        <p class="verify-desc">We sent a 6-digit code to <strong id="phoneVerifyAddr">—</strong>.</p>
-        <div class="otp-row">
-          <input type="text" id="phoneOtpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" class="otp-input" />
-          <button type="button" class="btn-modal-submit" id="verifyPhoneOtpBtn" style="height:44px;padding:0 18px;">Verify</button>
-        </div>
-        <button type="button" class="link-btn" id="backToPhoneBtn">← Back</button>
-        <div class="form-error" id="phoneVerifyError" role="alert" hidden></div>
-      </div>
+
     </div>
   </div>
 
@@ -748,9 +715,9 @@
   <!-- Supabase (auth) — optional, see SUPABASE.md. If not configured, sign-in falls back to local mock. -->
   <script src="supabase-config.js?v=5"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <!-- Turnstile bot protection — replace data-sitekey with your Cloudflare Turnstile sitekey to enforce -->
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <!-- Cloudflare Turnstile — explicit render for reliable token handling -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   <!-- JavaScript -->
-  <script src="main.js?v=5"></script>
+  <script src="main.js?v=6"></script>
 </body>
 </html>

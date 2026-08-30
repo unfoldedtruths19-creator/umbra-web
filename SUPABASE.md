@@ -46,24 +46,19 @@ protected by Row Level Security (step 3).
    - **OTP flow:** **Send code** button → `signInWithOtp({email, options:{shouldCreateUser:true}})` → same panel but type `email`. Verify tries `email` then `signup` to cover both templates.
    - Both flows use `pendingVerifyType` so `verifyOtp` retries the right `type` automatically.
 
-### 4b. OAuth — Google / GitHub / Apple (verified identities, best anti-fake)
-Each provider verifies the email via the OAuth platform, so disposable/fake emails can't pass. **Current project (`wsluncmait…`) has `google: false, github: false, apple: false` — that is why the buttons don’t work yet.**
-1. **Authentication → Providers** → enable **Google**, **GitHub**, **Apple** one by one.
-   - **Google**: Create OAuth client at https://console.cloud.google.com → Credentials → OAuth 2.0 → add Authorized redirect `https://YOUR-PROJECT.supabase.co/auth/v1/callback` (copy from Supabase provider page). Also add Authorized JavaScript origin `http://localhost:3001`.
-   - **GitHub**: https://github.com/settings/developers → New OAuth App → Authorization callback same as above.
-   - **Apple**: https://developer.apple.com → Services ID + Key → same callback.
-2. Paste the **Client ID / Secret** into Supabase and **Save**. The landing buttons `index.html:oauthGoogle/oauthGithub/oauthApple` call `supabase.auth.signInWithOAuth({provider, options:{redirectTo, queryParams}})`. Code now uses `flowType: 'pkce'` + `detectSessionInUrl: true` (`main.js:supabaseClient`) and shows a specific error if the provider is still OFF: “provider is disabled — Enable this provider in Dashboard → Auth → Providers → google”.
-3. After enabling, the hint that appears on first modal open (“Google / GitHub / Apple are OFF”) will disappear on next reload.
+### 4b. OAuth — Google only (verified identity, best anti-fake)
+Google verifies the email via OAuth, so disposable/fake emails can't pass. **Current project (`wsluncmait…`) now has `google: true` (you enabled it) — `github: false`, `apple: true` (left enabled but hidden on site). Landing shows only Google (`index.html:oauthGoogle`) — GitHub/Apple buttons removed per your request.**
+1. **Authentication → Providers → Google** is now ON. If you need to re-configure: Supabase shows Callback `https://wsluncmaitdbjivnozhu.supabase.co/auth/v1/callback` → ensure Google Console has **Authorized redirect URI** = that callback and **Authorized JS origin** = `https://umbra-web-jade.vercel.app` + `http://localhost:3001`.
+2. Landing calls `supabase.auth.signInWithOAuth({provider:'google', options:{redirectTo, queryParams:{access_type:'offline', prompt:'consent'}}})` with `flowType: 'pkce'` + `detectSessionInUrl: true` (`main.js:50`). If Google is ever disabled, `main.js:520` shows: “Enable Google in Dashboard → Auth → Providers → Google”.
 
-### 4c. Phone SMS OTP (strongest — one account per phone number)
-1. **Authentication → Providers → Phone** — **Enable Phone**.
-2. **Authentication → SMS** → configure **Twilio** (Account SID, Auth Token, From number) — Supabase uses Twilio to send SMS.
-3. Landing **Phone tab** → `+1XXXXXXXXXX` → **Send SMS code** → `supabase.auth.signInWithOtp({phone})` → enter 6-digit → `verifyOtp({type:'sms'})` (`main.js:sendPhoneOtpBtn`). Each number is SMS-verified, blocking bulk fakes.
+### 4c. Phone SMS OTP — removed
+Phone verification has been removed from the website per your request (no `authPhonePanel` / `phoneVerifyPanel` in `index.html`, no `sendPhoneOtpBtn` handlers in `main.js`). If you need it back, re-add the Phone tab and enable **Authentication → Providers → Phone** + Twilio in Supabase.
 
-### 4d. Bot protection (blocks scripted sign-ups)
-1. **Cloudflare Turnstile**: https://dash.cloudflare.com → Turnstile → Add site → copy **Sitekey** → in `index.html` set `<div id="turnstileWrap" data-sitekey="YOUR_SITEKEY">` and remove `hidden`. `main.js` checks `turnstileToken` before submit.
-2. Supabase also has built-in **Rate limiting**: Dashboard → **Authentication → Rate Limits** → set e.g. 30 emails/hour.
-3. Landing already enforces: **honeypot** `hpWebsite` + **rate-limit** 5 attempts/10min (`main.js:checkRateLimit`) + **disposable block** `mailinator.com` etc.
+### 4d. Bot protection — Cloudflare Turnstile (enabled)
+1. **Turnstile is now live** on the sign-in form (`index.html:turnstileWrap` with demo sitekey `1x00000000000000000000AA` that always passes). It renders a visible widget (`cfTurnstileWidget`) via explicit `turnstile.render` (`main.js:renderTurnstile`) with callbacks `onTurnstileSuccess/Expired/Error` and token stored in `window.turnstileToken`. `main.js` now requires a token before `signInWithPassword`, `signUp`, `signInWithOtp`, and `oauth` when a real sitekey is set, and passes `captchaToken` to Supabase (`signUp`, `signInWithPassword`, `signInWithOtp`, `resend`).
+2. **Replace demo key with your real key:** Cloudflare Dashboard → https://dash.cloudflare.com/?to=/:account/turnstile → Add site → choose **Managed** → copy **Sitekey** + **Secret** → paste Sitekey into `index.html:turnstileWrap` + `cfTurnstileWidget` `data-sitekey`, and Secret into Supabase Dashboard → **Authentication → Security → Captcha** → Enable Turnstile → paste Sitekey + Secret → Save. Then update `index.html` and redeploy.
+3. Supabase also has built-in **Rate limiting**: Dashboard → **Authentication → Rate Limits** → set e.g. 30 emails/hour.
+4. Landing also enforces: **honeypot** `hpWebsite` + **rate-limit** 5 attempts/10min (`main.js:checkRateLimit`) + **disposable block** `mailinator.com` etc.
 
 ### 4e. URL Configuration
 1. **Authentication → URL Configuration**:

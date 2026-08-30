@@ -1799,7 +1799,7 @@ button {
 /* OAuth + Tabs + OTP — anti-fake verification UI */
 .oauth-row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr;
   gap: 8px;
   margin-bottom: 14px;
 }
@@ -1898,8 +1898,10 @@ button {
 .link-btn { background: none; border: 0; color: rgba(255,255,255,0.55); font-size: 12.5px; font-weight: 500; text-align: center; padding: 4px; }
 .link-btn:hover { color: #fff; text-decoration: underline; }
 
-.turnstile-wrap { margin-top: 4px; }
+.turnstile-wrap { margin-top: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .turnstile-wrap[hidden] { display: none !important; }
+.cf-turnstile { display: flex; justify-content: center; width: 100%; min-height: 65px; }
+.cf-turnstile iframe { border-radius: 8px !important; }
 .turnstile-placeholder {
   display: flex;
   align-items: center;
