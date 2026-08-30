@@ -17,6 +17,7 @@ import { UsageView } from './components/UsageView';
 import { PhoneView } from './components/PhoneView';
 import { UmbraBar } from './components/UmbraBar';
 import GlitterWrap from './components/GlitterWrap';
+import FreeSpecterOrb from './components/FreeSpecterOrb';
 
 const viewComponents: Record<string, React.FC> = {
   agent: AgentView,
@@ -104,6 +105,11 @@ export default function App() {
           trailAmount={96}
           reverse={false}
         />
+      </div>
+
+      {/* The spectral agent orb — bounces whenever the agent talks. */}
+      <div className="fixed bottom-6 right-6 z-20 pointer-events-none opacity-90">
+        <FreeSpecterOrb size={190} />
       </div>
 
       <div className="relative z-10 h-full">

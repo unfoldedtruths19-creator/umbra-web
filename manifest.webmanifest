@@ -1,0 +1,27 @@
+{
+  "name": "Umbra Mobile — Companion App",
+  "short_name": "Umbra",
+  "description": "Umbra Mobile companion — chat with your desktop agent, manage tasks, live view, and device mesh from your phone.",
+  "id": "umbra-mobile",
+  "start_url": "app.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080B10",
+  "theme_color": "#080B10",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

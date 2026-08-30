@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — UmbraOS</title>
+  <meta name="description" content="UmbraOS privacy policy — how the local-first desktop AI assistant handles your data." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="legal.css" />
+</head>
+<body>
+
+  <header class="legal-header">
+    <div class="legal-header-inner">
+      <a href="index.html" class="legal-logo">
+        <span class="legal-logo-badge">U</span>
+        <span>UmbraOS</span>
+      </a>
+      <a href="index.html" class="legal-back">← Back to site</a>
+    </div>
+  </header>
+
+  <main class="legal-main">
+    <h1>Privacy Policy</h1>
+    <p class="legal-updated">Last updated: August 27, 2026</p>
+
+    <section class="legal-section">
+      <h2>1. The short version</h2>
+      <p>
+        UmbraOS is a local-first desktop AI assistant. Your conversations, memory
+        journal, and credentials stay on <strong>your device</strong>. We do not
+        sell data, we do not run advertising, and we do not track you across the
+        web. The only data that ever reaches a server is what you choose to send —
+        for example, an account email if you sign in, or a vault sync payload if
+        you enable sync.
+      </p>
+    </section>
+
+    <section class="legal-section">
+      <h2>2. Data that stays local</h2>
+      <ul>
+        <li>Chat history and AI conversations</li>
+        <li>Your memory journal and knowledge graph</li>
+        <li>Workspace facts and extracted preferences</li>
+        <li>Stored credentials in the local vault</li>
+      </ul>
+      <p>
+        These are written to markdown/JSONL files on your machine and never leave
+        it unless you explicitly opt in to cloud sync.
+      </p>
+    </section>
+
+    <section class="legal-section">
+      <h2>3. Data we process when you sign in</h2>
+      <p>
+        Sign-in is optional and powered by Supabase. If you create an account we
+        process:
+      </p>
+      <ul>
+        <li><strong>Email address</strong> — used to identify your account and (if enabled) send a confirmation email.</li>
+        <li><strong>Password</strong> — stored only as a salted, hashed credential by Supabase Auth. We never see it.</li>
+        <li><strong>Profile row</strong> — a display name derived from your email, kept in your own private table.</li>
+        <li><strong>Vault sync payloads</strong> — only if you enable sync; these are encrypted blobs written to your own private table.</li>
+      </ul>
+      <p>
+        All rows are protected by Row Level Security: you can only ever read or
+        write your own data.
+      </p>
+    </section>
+
+    <section class="legal-section">
+      <h2>4. Third-party services</h2>
+      <p>
+        The website loads a few third-party resources, which see standard network
+        information (such as your IP address) when serving them:
+      </p>
+      <ul>
+        <li><strong>Supabase</strong> (auth + database) — <a href="https://supabase.com/privacy" target="_blank" rel="noopener">privacy policy</a></li>
+        <li><strong>Cloudflare / AWS CloudFront</strong> — demo video hosting</li>
+        <li><strong>Google Fonts, Font Awesome, onlinewebfonts</strong> — fonts and icons</li>
+      </ul>
+    </section>
+
+    <section class="legal-section">
+      <h2>5. Cookies &amp; local storage</h2>
+      <p>
+        We don't use advertising or tracking cookies. Supabase stores a session
+        token in your browser's local storage so you stay signed in between
+        visits. You can clear it at any time by signing out or clearing site data.
+      </p>
+    </section>
+
+    <section class="legal-section">
+      <h2>6. Data retention &amp; deletion</h2>
+      <p>
+        Local data stays until you delete it. Account data (profile row, sync
+        payloads) is deleted when your account is deleted. To delete your account
+        or request a copy of your data, contact us using the address below and we
+        will respond within 30 days.
+      </p>
+    </section>
+
+    <section class="legal-section">
+      <h2>7. Your rights</h2>
+      <p>
+        Depending on where you live (including the EU/UK under GDPR and California
+        under the CCPA/CPRA) you may have the right to access, correct, export, or
+        delete your personal data. Email us and we'll help.
+      </p>
+    </section>
+
+    <section class="legal-section">
+      <h2>8. Children</h2>
+      <p>
+        UmbraOS is not directed at children under 13, and we don't knowingly
+        collect their personal data.
+      </p>
+    </section>
+
+    <section class="legal-section">
+      <h2>9. Security</h2>
+      <p>
+        Device pairing uses ECDH key exchange with AES-256-GCM encryption over an
+        encrypted WebSocket mesh. All traffic stays on your local network unless
+        you opt in to cloud features. Transport to Supabase is encrypted in
+        transit (TLS).
+      </p>
+    </section>
+
+    <section class="legal-section">
+      <h2>10. Changes to this policy</h2>
+      <p>
+        If we change how data is handled, we'll update this page and bump the
+        "Last updated" date above.
+      </p>
+    </section>
+
+    <section class="legal-section">
+      <h2>11. Contact</h2>
+      <p>
+        Questions or requests: <a href="mailto:privacy@umbraos.app">privacy@umbraos.app</a>
+        <!-- TODO: replace with your real contact address -->
+      </p>
+    </section>
+
+    <p class="legal-note">
+      This page is provided in good faith to describe how UmbraOS handles data.
+      Review it and update the contact details before publishing.
+    </p>
+  </main>
+
+  <footer class="legal-footer">
+    <p>© 2026 UmbraOS Inc. · <a href="index.html">Home</a> · <a href="terms.html">Terms of Service</a></p>
+  </footer>
+
+</body>
+</html>
