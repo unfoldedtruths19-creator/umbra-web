@@ -1345,6 +1345,14 @@ export function AgentView() {
     ch.postMessage({ type: 'state', state: s, text: status.text });
   }, [status, isSpeaking]);
 
+  // Let the spectral agent orb (FreeSpecterOrb) bounce when the agent
+  // speaks or processes a reply.
+  useEffect(() => {
+    if (isSpeaking || status.kind === 'busy') {
+      window.dispatchEvent(new CustomEvent('umbra:agent-talk'));
+    }
+  }, [isSpeaking, status.kind]);
+
   const brainMode = brainRef.current.active;
 
   const runInput = () => {

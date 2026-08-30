@@ -1,0 +1,14 @@
+node_modules/
+dist/
+release/
+*.log
+relay.log
+relay-err.log
+serve.log
+umbra-mobile-android.zip
+umbra-mobile-app.zip
+.DS_Store
+Thumbs.db
+.vercel
+.env
+.env.local

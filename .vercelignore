@@ -1,0 +1,14 @@
+umbra-mobile-android/
+umbra-mobile-android.zip
+umbra-mobile-app.zip
+umbra-ui-desktop-app-main/
+dev-relay.js
+test-interop.js
+make-icons.js
+relay.log
+relay-err.log
+serve.log
+.git
+.gitignore
+preview.png
+supabase/
