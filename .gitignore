@@ -7,6 +7,8 @@ relay-err.log
 serve.log
 umbra-mobile-android.zip
 umbra-mobile-app.zip
+umbra-mobile-android/
+umbra-mobile-app/
 .DS_Store
 Thumbs.db
 .vercel
