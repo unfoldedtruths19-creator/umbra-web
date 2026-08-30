@@ -99,7 +99,27 @@ document.addEventListener('DOMContentLoaded', () => {
     supabaseClient.auth.onAuthStateChange((event, session) => {
       if (session?.user) {
         setSignedInState(session.user.email || session.user.phone || session.user.id);
-        if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+        if (event === 'PASSWORD_RECOVERY') {
+          // User clicked recovery link — show update password panel
+          closeAllModals();
+          signInModal.classList.add('open');
+          setVerifyMode('update');
+          showAiBubble('Reset password', 'Enter your new password below.', 'Recovery');
+          clearAuthCallbackParams();
+        } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+          // Check if this is a recovery session (has recovery type in URL)
+          try {
+            const url = new URL(window.location.href);
+            const isRecovery = url.searchParams.get('type') === 'recovery' || url.hash.includes('type=recovery');
+            if (isRecovery) {
+              closeAllModals();
+              signInModal.classList.add('open');
+              setVerifyMode('update');
+              showAiBubble('Reset password', 'Enter your new password below.', 'Recovery');
+              clearAuthCallbackParams();
+              return;
+            }
+          } catch {}
           closeAllModals();
           const alreadyShown = sessionStorage.getItem('umbra-welcome-shown');
           if (!alreadyShown && event === 'SIGNED_IN') {
@@ -118,13 +138,22 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }
     });
-    // Handle PKCE / magic-link callback errors visible in URL
+    // Handle PKCE / magic-link / recovery callback
     try {
       const url = new URL(window.location.href);
       const err = url.searchParams.get('error_description') || url.searchParams.get('error');
+      const isRecovery = url.searchParams.get('type') === 'recovery' || url.hash.includes('type=recovery') || url.searchParams.get('type') === 'recovery';
       if (err) {
         showAuthError(decodeURIComponent(err));
         clearAuthCallbackParams();
+      } else if (isRecovery) {
+        // Recovery link — show update password panel after Supabase exchanges code
+        showAiBubble('Recovery link detected', 'Please set your new password below.', 'Recovery');
+        setTimeout(() => {
+          signInModal.classList.add('open');
+          setVerifyMode('update');
+          if (window.renderTurnstile) window.renderTurnstile();
+        }, 800);
       } else if (url.searchParams.get('code') || (url.hash && url.hash.includes('access_token'))) {
         // Let supabase-js exchange the code; show loading state
         showAiBubble('Verifying…', 'Completing sign-in, please wait…', 'Auth');
@@ -134,8 +163,14 @@ document.addEventListener('DOMContentLoaded', () => {
         // onAuthStateChange will fire once session is stored; also trigger getSession to force
         supabaseClient.auth.getSession().then(({ data }) => {
           if (data.session?.user) {
-            setSignedInState(data.session.user.email || data.session.user.phone || data.session.user.id);
-            showAiBubble('Verified!', `Email verified — signed in as <strong>${escapeHtml(data.session.user.email || '')}</strong>.`, 'Verified');
+            const isRecoverySession = url.hash.includes('type=recovery') || url.searchParams.get('type') === 'recovery';
+            if (isRecoverySession) {
+              signInModal.classList.add('open');
+              setVerifyMode('update');
+            } else {
+              setSignedInState(data.session.user.email || data.session.user.phone || data.session.user.id);
+              showAiBubble('Verified!', `Email verified — signed in as <strong>${escapeHtml(data.session.user.email || '')}</strong>.`, 'Verified');
+            }
             clearAuthCallbackParams();
           }
         });
@@ -435,6 +470,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // ---------- Anti-fake / verification config ----------
   function resetVerifyPanels() {
     const e = document.getElementById('emailVerifyPanel'); if (e) e.hidden = true;
+    const fp = document.getElementById('forgotPasswordPanel'); if (fp) fp.hidden = true;
+    const up = document.getElementById('updatePasswordPanel'); if (up) up.hidden = true;
     const form = document.getElementById('signInForm'); if (form) form.hidden = false;
     const oauthRow = document.querySelector('.oauth-row'); if (oauthRow) oauthRow.style.display = '';
     const divider = document.querySelector('.auth-divider'); if (divider) divider.style.display = '';
@@ -480,8 +517,10 @@ document.addEventListener('DOMContentLoaded', () => {
     else showAiBubble('Sign-in Failed', escapeHtml(msg), 'Error');
   }
   function setVerifyMode(which) {
-    // which: 'email' | null (back to form)
+    // which: 'email' | 'forgot' | 'update' | null (back to form)
     const emailPanel = document.getElementById('emailVerifyPanel');
+    const forgotPanel = document.getElementById('forgotPasswordPanel');
+    const updatePanel = document.getElementById('updatePasswordPanel');
     const form = document.getElementById('signInForm');
     const oauthRow = document.querySelector('.oauth-row');
     const divider = document.querySelector('.auth-divider');
@@ -490,11 +529,29 @@ document.addEventListener('DOMContentLoaded', () => {
       if (oauthRow) oauthRow.style.display = 'none';
       if (divider) divider.style.display = 'none';
       if (emailPanel) emailPanel.hidden = false;
+      if (forgotPanel) forgotPanel.hidden = true;
+      if (updatePanel) updatePanel.hidden = true;
+    } else if (which === 'forgot') {
+      if (form) form.hidden = true;
+      if (oauthRow) oauthRow.style.display = 'none';
+      if (divider) divider.style.display = 'none';
+      if (forgotPanel) forgotPanel.hidden = false;
+      if (emailPanel) emailPanel.hidden = true;
+      if (updatePanel) updatePanel.hidden = true;
+    } else if (which === 'update') {
+      if (form) form.hidden = true;
+      if (oauthRow) oauthRow.style.display = 'none';
+      if (divider) divider.style.display = 'none';
+      if (updatePanel) updatePanel.hidden = false;
+      if (emailPanel) emailPanel.hidden = true;
+      if (forgotPanel) forgotPanel.hidden = true;
     } else {
       if (form) form.hidden = false;
       if (oauthRow) oauthRow.style.display = '';
       if (divider) divider.style.display = '';
       if (emailPanel) emailPanel.hidden = true;
+      if (forgotPanel) forgotPanel.hidden = true;
+      if (updatePanel) updatePanel.hidden = true;
     }
   }
 
@@ -689,6 +746,102 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (err) {
       const el = document.getElementById('emailVerifyError'); if (el) { el.textContent = err instanceof Error ? err.message : 'Resend failed'; el.hidden = false; }
     } finally { if (btn) btn.disabled = false; }
+  });
+
+  // Forgot password handlers
+  document.getElementById('forgotPasswordLink')?.addEventListener('click', () => {
+    setVerifyMode('forgot');
+    const curEmail = document.getElementById('emailInput')?.value?.trim() || '';
+    if (curEmail) {
+      const fe = document.getElementById('forgotEmailInput');
+      if (fe) fe.value = curEmail;
+    }
+    document.getElementById('forgotEmailInput')?.focus();
+  });
+  document.getElementById('backToSignInBtn')?.addEventListener('click', () => {
+    setVerifyMode(null);
+    const errEl = document.getElementById('forgotError'); if (errEl) errEl.hidden = true;
+    const successEl = document.getElementById('forgotSuccess'); if (successEl) successEl.hidden = true;
+  });
+  document.getElementById('sendResetBtn')?.addEventListener('click', async () => {
+    const email = document.getElementById('forgotEmailInput')?.value?.trim() || '';
+    const errEl = document.getElementById('forgotError');
+    const successEl = document.getElementById('forgotSuccess');
+    if (errEl) errEl.hidden = true;
+    if (successEl) successEl.hidden = true;
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      if (errEl) { errEl.textContent = 'Enter a valid email address.'; errEl.hidden = false; }
+      return;
+    }
+    if (isDisposableEmail(email)) {
+      if (errEl) { errEl.textContent = 'Disposable emails are not allowed.'; errEl.hidden = false; }
+      return;
+    }
+    if (!checkRateLimit()) {
+      if (errEl) { errEl.textContent = 'Too many attempts — wait 10 minutes.'; errEl.hidden = false; }
+      return;
+    }
+    const tsWrap = document.getElementById('turnstileWrap');
+    const sitekey = tsWrap?.dataset.sitekey?.trim() || '';
+    const captchaToken = window.turnstileToken || document.querySelector('[name="cf-turnstile-response"]')?.value || '';
+    if (sitekey && sitekey !== 'YOUR_SITEKEY_HERE' && sitekey !== '' && !captchaToken) {
+      if (errEl) { errEl.textContent = 'Please complete the captcha.'; errEl.hidden = false; }
+      return;
+    }
+    if (!supabaseClient) {
+      if (errEl) { errEl.textContent = 'Supabase not configured.'; errEl.hidden = false; }
+      return;
+    }
+    const btn = document.getElementById('sendResetBtn');
+    if (btn) btn.disabled = true;
+    try {
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname,
+        captchaToken: captchaToken || undefined
+      });
+      if (error) throw error;
+      if (successEl) {
+        successEl.textContent = `Reset link sent to ${email}. Check your inbox (and spam) — link expires in 1 hour.`;
+        successEl.hidden = false;
+      }
+      if (errEl) errEl.hidden = true;
+    } catch (err) {
+      if (errEl) { errEl.textContent = err instanceof Error ? err.message : 'Failed to send reset link'; errEl.hidden = false; }
+    } finally {
+      if (btn) btn.disabled = false;
+      if (window.resetTurnstile) try { window.resetTurnstile(); } catch {}
+    }
+  });
+  document.getElementById('updatePasswordBtn')?.addEventListener('click', async () => {
+    const newPass = document.getElementById('newPasswordInput')?.value || '';
+    const confirmPass = document.getElementById('confirmPasswordInput')?.value || '';
+    const errEl = document.getElementById('updatePasswordError');
+    if (errEl) errEl.hidden = true;
+    if (!newPass || newPass.length < 6) {
+      if (errEl) { errEl.textContent = 'Password must be at least 6 characters.'; errEl.hidden = false; }
+      return;
+    }
+    if (newPass !== confirmPass) {
+      if (errEl) { errEl.textContent = 'Passwords do not match.'; errEl.hidden = false; }
+      return;
+    }
+    if (!supabaseClient) {
+      if (errEl) { errEl.textContent = 'Supabase not configured.'; errEl.hidden = false; }
+      return;
+    }
+    const btn = document.getElementById('updatePasswordBtn');
+    if (btn) btn.disabled = true;
+    try {
+      const { error } = await supabaseClient.auth.updateUser({ password: newPass });
+      if (error) throw error;
+      setVerifyMode(null);
+      closeAllModals();
+      showAiBubble('Password updated', 'Your password has been updated — you can now sign in with the new password.', 'Success');
+    } catch (err) {
+      if (errEl) { errEl.textContent = err instanceof Error ? err.message : 'Failed to update password'; errEl.hidden = false; }
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   });
 
   signInForm?.addEventListener('submit', async (e) => {
