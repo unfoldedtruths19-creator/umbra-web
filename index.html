@@ -631,79 +631,34 @@
         <p class="modal-desc">Sync your memory vault and cloud integrations</p>
       </div>
 
-      <!-- OAuth — Google only -->
-      <div class="oauth-row">
-        <button type="button" class="oauth-btn oauth-google" data-provider="google" id="oauthGoogle" aria-label="Continue with Google" style="width:100%">
-          <i class="fa-brands fa-google"></i><span>Continue with Google</span>
-        </button>
-      </div>
-
-      <div class="auth-divider"><span>or continue with email</span></div>
-
       <form class="modal-form" id="signInForm" onsubmit="return false;">
-        <!-- Honeypot — bots fill it, humans don't -->
-        <input type="text" id="hpWebsite" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;height:0;width:0;" aria-hidden="true" />
-
-        <!-- Email tab -->
-        <div id="authEmailPanel">
           <div class="form-group">
             <label for="emailInput">Email Address</label>
             <div class="input-wrap">
               <i class="fa-regular fa-envelope"></i>
-              <input type="email" id="emailInput" placeholder="name@domain.com" autocomplete="email" />
+              <input type="email" id="emailInput" placeholder="name@domain.com" autocomplete="email" required />
             </div>
           </div>
           <div class="form-group">
             <label for="passwordInput">Password</label>
             <div class="input-wrap">
               <i class="fa-solid fa-lock"></i>
-              <input type="password" id="passwordInput" placeholder="••••••••••••" minlength="6" autocomplete="current-password" />
-            </div>
-            <div style="text-align:right;margin-top:6px;">
-              <button type="button" class="link-btn" id="forgotPasswordLink" style="font-size:12px;color:var(--accent-cyan);padding:0;">Forgot password?</button>
+              <input type="password" id="passwordInput" placeholder="••••••••••••" minlength="6" autocomplete="current-password" required />
             </div>
           </div>
-          <div class="form-actions-row">
-            <button type="submit" class="btn-modal-submit" id="modalSubmitBtn" style="flex:1">
-              <span>Sign In</span>
-              <i class="fa-solid fa-arrow-right"></i>
-            </button>
-          </div>
-          <p class="form-hint">No account yet? Your first sign-in creates one automatically. Fake/disposable emails are blocked.</p>
-        </div>
-
-
+          <button type="submit" class="btn-modal-submit" id="modalSubmitBtn">
+            <span>Sign In</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+          <p class="form-hint">No account yet? Your first sign-in creates one automatically.</p>
 
         <div class="form-error" id="signInError" role="alert" hidden></div>
 
-        <!-- Cloudflare Turnstile — disabled for now (email delivery fixed, was blocking). To enable, set data-sitekey to your real sitekey and enable in Supabase Dashboard → Auth → Security → Captcha -->
-        <div id="turnstileWrap" class="turnstile-wrap" data-sitekey="" hidden>
-          <div id="cfTurnstileWidget" class="cf-turnstile" data-sitekey="" data-callback="onTurnstileSuccess" data-expired-callback="onTurnstileExpired" data-error-callback="onTurnstileError" data-theme="dark" data-size="normal"></div>
-          <p class="field-hint" id="turnstileHint" style="text-align:center;margin-top:6px;font-size:11px;color:rgba(255,255,255,0.45);" hidden>Protected by Cloudflare Turnstile</p>
-        </div>
-
         <div class="modal-footer">
-          <span>Zero telemetry on local chats · End-to-end encrypted</span><br />
-          <span style="margin-top:4px;display:inline-block;">By continuing you agree to our <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>.</span>
+          <span>Zero telemetry · End-to-end encrypted</span><br />
+          <span style="margin-top:4px;display:inline-block;">By continuing you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy</a>.</span>
         </div>
       </form>
-
-      <!-- Email OTP verify panel -->
-      <div id="emailVerifyPanel" class="verify-panel" hidden>
-        <h3 class="verify-title"><i class="fa-regular fa-envelope"></i> Check your email</h3>
-        <p class="verify-desc">We sent a verification to <strong id="emailVerifyAddr">—</strong>. <span id="emailVerifyHint">Click the link in your email to verify, then return here — or enter the 6-digit code if your template sends one.</span></p>
-        <div class="otp-row">
-          <input type="text" id="emailOtpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" class="otp-input" />
-          <button type="button" class="btn-modal-submit" id="verifyEmailOtpBtn" style="height:44px;padding:0 18px;">Verify</button>
-        </div>
-        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-          <button type="button" class="link-btn" id="resendEmailCodeBtn">Resend email</button>
-          <span style="color:rgba(255,255,255,0.25)">·</span>
-          <button type="button" class="link-btn" id="backToEmailBtn">← Back to sign in</button>
-        </div>
-        <p class="field-hint" style="text-align:center;margin-top:2px;">Didn't get it? Check spam, or click Resend. The link expires in ~1 hour, the code in ~10 min.</p>
-        <div class="form-error" id="emailVerifyError" role="alert" hidden></div>
-      </div>
 
       <!-- Forgot Password panel -->
       <div id="forgotPasswordPanel" class="verify-panel" hidden>
@@ -721,33 +676,7 @@
         </div>
         <button type="button" class="link-btn" id="backToSignInBtn">← Back to sign in</button>
         <div class="form-error" id="forgotError" role="alert" hidden></div>
-        <div class="form-success" id="forgotSuccess" role="status" hidden style="background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);color:#22c55e;padding:10px;border-radius:8px;font-size:12px;text-align:center;margin-top:8px;"></div>
       </div>
-
-      <!-- Update Password panel (after recovery link) -->
-      <div id="updatePasswordPanel" class="verify-panel" hidden>
-        <h3 class="verify-title"><i class="fa-solid fa-lock"></i> Set new password</h3>
-        <p class="verify-desc">Enter your new password (min 6 characters).</p>
-        <div class="form-group">
-          <label for="newPasswordInput">New Password</label>
-          <div class="input-wrap">
-            <i class="fa-solid fa-lock"></i>
-            <input type="password" id="newPasswordInput" placeholder="••••••••••••" minlength="6" autocomplete="new-password" />
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="confirmPasswordInput">Confirm Password</label>
-          <div class="input-wrap">
-            <i class="fa-solid fa-lock"></i>
-            <input type="password" id="confirmPasswordInput" placeholder="••••••••••••" minlength="6" autocomplete="new-password" />
-          </div>
-        </div>
-        <div class="otp-row">
-          <button type="button" class="btn-modal-submit" id="updatePasswordBtn" style="flex:1">Update password</button>
-        </div>
-        <div class="form-error" id="updatePasswordError" role="alert" hidden></div>
-      </div>
-
 
     </div>
   </div>
@@ -758,8 +687,6 @@
   <!-- Supabase (auth) — optional, see SUPABASE.md. If not configured, sign-in falls back to local mock. -->
   <script src="supabase-config.js?v=10"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <!-- Cloudflare Turnstile — explicit render for reliable token handling -->
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   <!-- JavaScript -->
   <script src="main.js?v=10"></script>
 </body>
