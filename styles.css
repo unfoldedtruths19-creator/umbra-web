@@ -1613,6 +1613,8 @@ button {
   border: 1px solid rgba(255, 255, 255, 0.08);
   text-align: left;
   transition: all 0.2s ease;
+  text-decoration: none;
+  color: inherit;
 }
 
 .download-item:hover {
@@ -1819,9 +1821,9 @@ button {
 }
 .oauth-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(0,0,0,0.18); }
 .oauth-btn:active { transform: scale(0.98); }
-.oauth-btn.oauth-github { background: #111214; color: #fff; border-color: rgba(255,255,255,0.08); }
-.oauth-btn.oauth-apple { background: #000; color: #fff; border-color: rgba(255,255,255,0.08); }
-.oauth-btn i { font-size: 14px; }
+.oauth-btn.oauth-google { background: #fff; color: #1f1f1f; border-color: rgba(0,0,0,0.08); }
+.oauth-btn.oauth-google:hover { background: #f8f8f8; }
+.oauth-btn i, .oauth-btn svg { font-size: 14px; }
 
 .auth-divider {
   display: flex;
@@ -2439,15 +2441,25 @@ button {
 @media (max-width: 640px) {
   .header-inner {
     gap: 8px;
+    flex-wrap: nowrap;
   }
 
   .nav-pill {
     padding: 2px 4px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    max-width: calc(100vw - 120px);
+  }
+
+  .nav-pill::-webkit-scrollbar {
+    display: none;
   }
 
   .nav-link {
     padding: 0 8px;
     font-size: 12px;
+    flex-shrink: 0;
   }
 
   .btn-signin span {
@@ -2473,5 +2485,12 @@ button {
 
   .reactions-bar {
     flex-wrap: wrap;
+  }
+
+  .ai-bubble {
+    right: 8px;
+    left: 8px;
+    max-width: none;
+    bottom: 80px;
   }
 }

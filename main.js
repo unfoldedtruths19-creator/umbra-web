@@ -305,12 +305,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // 7. Modals: Sign In, Download, Demo Video
   // ----------------------------------------------------
   function resetVerifyPanels() {
-    const fp = document.getElementById('forgotPasswordPanel'); if (fp) fp.hidden = true;
     const form = document.getElementById('signInForm'); if (form) form.hidden = false;
     if (emailStep) emailStep.hidden = false;
     if (otpStep) otpStep.hidden = true;
     if (otpInput) otpInput.value = '';
     pendingOtpEmail = '';
+    if (signInErrorEl) { signInErrorEl.textContent = ''; signInErrorEl.hidden = true; }
   }
 
   function closeAllModals() {
@@ -327,18 +327,6 @@ document.addEventListener('DOMContentLoaded', () => {
     else showAiBubble('Sign-in Failed', escapeHtml(msg), 'Error');
   }
 
-  function setVerifyMode(which) {
-    const forgotPanel = document.getElementById('forgotPasswordPanel');
-    const form = document.getElementById('signInForm');
-    if (which === 'forgot') {
-      if (form) form.hidden = true;
-      if (forgotPanel) forgotPanel.hidden = false;
-    } else {
-      if (form) form.hidden = false;
-      if (forgotPanel) forgotPanel.hidden = true;
-    }
-  }
-
   // Sign In Modal
   signInBtn?.addEventListener('click', () => {
     closeAllModals();
@@ -353,11 +341,11 @@ document.addEventListener('DOMContentLoaded', () => {
       showAiBubble('Signed Out', 'Session cleared.', 'Session Ended');
       return;
     }
-    setVerifyMode(null);
+    resetVerifyPanels();
     signInModal.classList.add('open');
     document.getElementById('emailInput')?.focus();
   });
-  modalClose?.addEventListener('click', () => { setVerifyMode(null); closeAllModals(); });
+  modalClose?.addEventListener('click', () => { closeAllModals(); });
 
   // Google OAuth — supports multiple accounts via account selector
   document.getElementById('oauthGoogle')?.addEventListener('click', async () => {
@@ -381,43 +369,6 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (err) {
       showAiBubble('Google Sign-In Failed', err?.message || 'Could not start Google sign-in. Check Supabase dashboard settings.', 'Error');
     }
-  });
-
-  // Forgot password
-  document.getElementById('forgotPasswordLink')?.addEventListener('click', () => {
-    setVerifyMode('forgot');
-    const curEmail = document.getElementById('emailInput')?.value?.trim() || '';
-    if (curEmail) { const fe = document.getElementById('forgotEmailInput'); if (fe) fe.value = curEmail; }
-    document.getElementById('forgotEmailInput')?.focus();
-  });
-  document.getElementById('backToSignInBtn')?.addEventListener('click', () => {
-    setVerifyMode(null);
-    const errEl = document.getElementById('forgotError'); if (errEl) errEl.hidden = true;
-  });
-  document.getElementById('sendResetBtn')?.addEventListener('click', async () => {
-    const email = document.getElementById('forgotEmailInput')?.value?.trim() || '';
-    const errEl = document.getElementById('forgotError');
-    if (errEl) errEl.hidden = true;
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      if (errEl) { errEl.textContent = 'Enter a valid email address.'; errEl.hidden = false; }
-      return;
-    }
-    if (!supabaseClient) {
-      if (errEl) { errEl.textContent = 'Supabase not configured.'; errEl.hidden = false; }
-      return;
-    }
-    const btn = document.getElementById('sendResetBtn');
-    if (btn) btn.disabled = true;
-    try {
-      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin + window.location.pathname
-      });
-      if (error) throw error;
-      showAiBubble('Reset Link Sent', `Check <strong>${escapeHtml(email)}</strong> for the reset link.`, 'Email Sent');
-      if (errEl) errEl.hidden = true;
-    } catch (err) {
-      if (errEl) { errEl.textContent = err instanceof Error ? err.message : 'Failed to send reset link'; errEl.hidden = false; }
-    } finally { if (btn) btn.disabled = false; }
   });
 
   // Rate limiting: max 5 attempts per 60s per email
