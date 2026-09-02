@@ -59,7 +59,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const signInErrorEl = document.getElementById('signInError');
   const modalSubmitBtn = document.getElementById('modalSubmitBtn');
+  const emailStep = document.getElementById('emailStep');
+  const otpStep = document.getElementById('otpStep');
+  const otpInput = document.getElementById('otpInput');
+  const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+  const resendOtpBtn = document.getElementById('resendOtpBtn');
   let signedInUser = null;
+  let pendingOtpEmail = '';
 
   function setSignedInState(email) {
     signedInUser = email;
@@ -301,6 +307,10 @@ document.addEventListener('DOMContentLoaded', () => {
   function resetVerifyPanels() {
     const fp = document.getElementById('forgotPasswordPanel'); if (fp) fp.hidden = true;
     const form = document.getElementById('signInForm'); if (form) form.hidden = false;
+    if (emailStep) emailStep.hidden = false;
+    if (otpStep) otpStep.hidden = true;
+    if (otpInput) otpInput.value = '';
+    pendingOtpEmail = '';
   }
 
   function closeAllModals() {
@@ -349,7 +359,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   modalClose?.addEventListener('click', () => { setVerifyMode(null); closeAllModals(); });
 
-  // Google OAuth
+  // Google OAuth — supports multiple accounts via account selector
   document.getElementById('oauthGoogle')?.addEventListener('click', async () => {
     if (!supabaseClient) {
       showAiBubble('Google Sign-In', 'Supabase not configured. Add keys to supabase-config.js.', 'Setup Required');
@@ -362,7 +372,7 @@ document.addEventListener('DOMContentLoaded', () => {
           redirectTo: window.location.origin + window.location.pathname,
           queryParams: {
             access_type: 'offline',
-            prompt: 'consent'
+            prompt: 'select_account'
           }
         }
       });
@@ -427,47 +437,89 @@ document.addEventListener('DOMContentLoaded', () => {
     return true;
   }
 
-  // Sign In Form Submit — email + password, with rate limiting
-  signInForm?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const emailInput = document.getElementById('emailInput');
-    const passwordInput = document.getElementById('passwordInput');
-    const email = (emailInput?.value || '').trim();
-    const password = passwordInput?.value || '';
-    if (signInErrorEl) { signInErrorEl.textContent = ''; signInErrorEl.hidden = true; }
-    if (!email || !password) { showAuthError('Enter email and password.'); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAuthError('Enter a valid email address.'); return; }
-    if (password.length < 6) { showAuthError('Password must be at least 6 characters.'); return; }
-
+  // Send OTP code to email
+  async function sendOtp(email) {
     if (!supabaseClient) {
+      // Mock mode: skip OTP
       try { localStorage.setItem('umbra-mock-user', email); } catch {}
       setSignedInState(email);
       closeAllModals();
       showAiBubble('Welcome!', `Signed in as <strong>${escapeHtml(email)}</strong> (local mode).`, 'Signed In');
       return;
     }
-
     if (!checkRateLimit(email)) return;
 
     if (modalSubmitBtn) modalSubmitBtn.disabled = true;
     const labelEl = modalSubmitBtn?.querySelector('span');
-    const originalLabel = labelEl?.textContent || 'Sign In';
-    if (labelEl) labelEl.textContent = 'Signing in…';
+    const originalLabel = labelEl?.textContent || 'Send Verification Link';
+    if (labelEl) labelEl.textContent = 'Sending…';
     try {
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) {
-        // Generic error — does not reveal whether the account exists
-        showAuthError('Invalid email or password. Please try again or use Forgot Password.');
-        return;
-      }
-      closeAllModals();
-      showAiBubble('Welcome Back!', `Signed in as <strong>${escapeHtml(email)}</strong>.`, 'Auth Verified');
+      const { error } = await supabaseClient.auth.signInWithOtp({
+        email: email,
+        options: { emailRedirectTo: window.location.origin + window.location.pathname }
+      });
+      if (error) throw error;
+      pendingOtpEmail = email;
+      if (emailStep) emailStep.hidden = true;
+      if (otpStep) otpStep.hidden = false;
+      if (otpInput) otpInput.focus();
+      showAiBubble('Code Sent', `Check <strong>${escapeHtml(email)}</strong> for your verification code.`, 'Email Sent');
     } catch (err) {
-      showAuthError('Sign-in failed. Please try again.');
+      showAuthError('Failed to send verification code. Please try again.');
     } finally {
       if (modalSubmitBtn) modalSubmitBtn.disabled = false;
       if (labelEl) labelEl.textContent = originalLabel;
     }
+  }
+
+  // Verify OTP code
+  async function verifyOtp() {
+    const code = (otpInput?.value || '').trim();
+    if (!code || code.length !== 6) {
+      showAuthError('Enter the 6-digit code from your email.');
+      return;
+    }
+    if (!supabaseClient || !pendingOtpEmail) return;
+
+    if (verifyOtpBtn) verifyOtpBtn.disabled = true;
+    const labelEl = verifyOtpBtn?.querySelector('span');
+    const originalLabel = labelEl?.textContent || 'Verify & Sign In';
+    if (labelEl) labelEl.textContent = 'Verifying…';
+    try {
+      const { data, error } = await supabaseClient.auth.verifyOtp({
+        email: pendingOtpEmail,
+        token: code,
+        type: 'email'
+      });
+      if (error) throw error;
+      closeAllModals();
+      showAiBubble('Welcome!', `Signed in as <strong>${escapeHtml(pendingOtpEmail)}</strong>.`, 'Verified');
+    } catch (err) {
+      showAuthError('Invalid or expired code. Please try again.');
+    } finally {
+      if (verifyOtpBtn) verifyOtpBtn.disabled = false;
+      if (labelEl) labelEl.textContent = originalLabel;
+    }
+  }
+
+  // Sign In Form Submit — send OTP to email
+  signInForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const emailInput = document.getElementById('emailInput');
+    const email = (emailInput?.value || '').trim();
+    if (signInErrorEl) { signInErrorEl.textContent = ''; signInErrorEl.hidden = true; }
+    if (!email) { showAuthError('Enter your email address.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAuthError('Enter a valid email address.'); return; }
+    await sendOtp(email);
+  });
+
+  // Verify OTP button
+  verifyOtpBtn?.addEventListener('click', verifyOtp);
+  otpInput?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); verifyOtp(); } });
+
+  // Resend OTP
+  resendOtpBtn?.addEventListener('click', async () => {
+    if (pendingOtpEmail) await sendOtp(pendingOtpEmail);
   });
 
   // Download Modal

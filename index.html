@@ -647,28 +647,37 @@
 
           <div class="auth-divider"><span>or sign in with email</span></div>
 
-          <div class="form-group">
-            <label for="emailInput">Email Address</label>
-            <div class="input-wrap">
-              <i class="fa-regular fa-envelope"></i>
-              <input type="email" id="emailInput" placeholder="name@domain.com" autocomplete="email" required />
+          <!-- Email step -->
+          <div id="emailStep">
+            <div class="form-group">
+              <label for="emailInput">Email Address</label>
+              <div class="input-wrap">
+                <i class="fa-regular fa-envelope"></i>
+                <input type="email" id="emailInput" placeholder="name@domain.com" autocomplete="email" required />
+              </div>
             </div>
+            <button type="submit" class="btn-modal-submit" id="modalSubmitBtn">
+              <span>Send Verification Link</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+            <p class="form-hint">We'll email you a secure link to sign in — no password needed.</p>
           </div>
-          <div class="form-group">
-            <label for="passwordInput">Password</label>
-            <div class="input-wrap">
-              <i class="fa-solid fa-lock"></i>
-              <input type="password" id="passwordInput" placeholder="••••••••••••" minlength="6" autocomplete="current-password" required />
+
+          <!-- OTP verification step (shown after email is sent) -->
+          <div id="otpStep" hidden>
+            <div class="form-group">
+              <label for="otpInput">Enter the 6-digit code from your email</label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-shield-halved"></i>
+                <input type="text" id="otpInput" placeholder="000000" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code" />
+              </div>
             </div>
+            <button type="button" class="btn-modal-submit" id="verifyOtpBtn">
+              <span>Verify & Sign In</span>
+              <i class="fa-solid fa-check"></i>
+            </button>
+            <p class="form-hint">Didn't get it? <button type="button" class="link-btn" id="resendOtpBtn" style="color:var(--accent-cyan);background:none;border:none;cursor:pointer;padding:0;font-size:inherit;">Resend code</button></p>
           </div>
-          <div class="form-row" style="display:flex;justify-content:flex-end;margin-bottom:8px;">
-            <button type="button" class="link-btn" id="forgotPasswordLink" style="font-size:12px;color:var(--accent-cyan);background:none;border:none;cursor:pointer;padding:0;">Forgot password?</button>
-          </div>
-          <button type="submit" class="btn-modal-submit" id="modalSubmitBtn">
-            <span>Sign In</span>
-            <i class="fa-solid fa-arrow-right"></i>
-          </button>
-          <p class="form-hint">No account yet? Your first sign-in creates one automatically.</p>
 
         <div class="form-error" id="signInError" role="alert" hidden></div>
 
