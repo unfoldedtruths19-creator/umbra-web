@@ -9,13 +9,13 @@
   <!-- Preconnect and Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous" />
 
   <!-- BubbledotICG-FinePos Font -->
-  <link href="https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos" rel="stylesheet" />
+  <link href="https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos" rel="stylesheet" integrity="sha256-dpTmorEtzC5YdSey3CMkZqznsRvtxAty8EuoLsOXaXI=" crossorigin="anonymous" />
 
   <!-- Font Awesome 6.5.2 -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha256-XOqroi11tY4EFQMR9ZYwZWKj5ZXiftSx36RRuC3anlA=" crossorigin="anonymous" />
 
   <!-- Stylesheet -->
   <link rel="stylesheet" href="styles.css?v=10" />
@@ -55,23 +55,23 @@
 
         <!-- Glassmorphic Nav Pill (Direct Section Scroll) -->
         <nav class="nav-pill" aria-label="Main Navigation">
-          <button class="nav-link active" data-target="section-agent" id="navAgent">
+          <button class="nav-link active" data-target="section-agent" id="navAgent" aria-label="Navigate to Chat section">
             <i class="fa-regular fa-comment-dots" style="margin-right: 4px; font-size: 11px;"></i>
             <span>Chat</span>
           </button>
-          <button class="nav-link" data-target="section-brain" id="navBrain">
+          <button class="nav-link" data-target="section-brain" id="navBrain" aria-label="Navigate to Brain section">
             <span>Brain</span>
           </button>
-          <button class="nav-link" data-target="section-vault" id="navVault">
+          <button class="nav-link" data-target="section-vault" id="navVault" aria-label="Navigate to Vault section">
             <span>Vault</span>
           </button>
-          <button class="nav-link" data-target="section-skills" id="navSkills">
+          <button class="nav-link" data-target="section-skills" id="navSkills" aria-label="Navigate to Skills section">
             <span>Skills</span>
           </button>
-          <button class="nav-link" data-target="section-settings" id="navSettings">
+          <button class="nav-link" data-target="section-settings" id="navSettings" aria-label="Navigate to Settings section">
             <span>Settings</span>
           </button>
-          <button class="nav-link" data-target="section-mobile" id="navMobile">
+          <button class="nav-link" data-target="section-mobile" id="navMobile" aria-label="Navigate to Mobile section">
             <i class="fa-solid fa-mobile-screen-button" style="margin-right: 4px; font-size: 11px;"></i>
             <span>Mobile</span>
           </button>
@@ -138,22 +138,22 @@
 
             <!-- Action Chips Row -->
             <div class="dock-actions">
-              <button type="button" class="dock-chip" id="chipAgent" title="Select AI Agent Profile">
+              <button type="button" class="dock-chip" id="chipAgent" title="Select AI Agent Profile" aria-label="Select AI Agent Profile">
                 <span>Agent</span>
                 <i class="fa-solid fa-chevron-down chip-chevron"></i>
               </button>
 
-              <button type="button" class="dock-chip chip-auto active" id="chipAuto" title="Voice Mode: Hands-free listening enabled">
+              <button type="button" class="dock-chip chip-auto active" id="chipAuto" title="Voice Mode: Hands-free listening enabled" aria-label="Toggle voice mode">
                 <span class="auto-indicator"></span>
                 <span>Auto</span>
                 <i class="fa-solid fa-chevron-down chip-chevron"></i>
               </button>
 
-              <button type="button" class="dock-chip chip-scan" id="chipScan" title="Analyze Current Screen (Vision AI)">
+              <button type="button" class="dock-chip chip-scan" id="chipScan" title="Analyze Current Screen (Vision AI)" aria-label="Analyze current screen with vision AI">
                 <i class="fa-solid fa-eye"></i>
               </button>
 
-              <button type="button" class="dock-send" id="dockSend" title="Send message (Enter)">
+              <button type="button" class="dock-send" id="dockSend" title="Send message (Enter)" aria-label="Send message">
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none">
                   <path d="M8 12.6667V3.33333M12.6667 8L8 3.33333L3.33333 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
@@ -168,25 +168,25 @@
       <!-- Quick Suggested Prompts Pill Row (Directly below the Umbra Bar) -->
       <div class="prompt-suggestions-row">
         <span class="suggestions-label">Try asking:</span>
-        <button class="prompt-chip" data-prompt="Analyze my screen context">"Analyze screen"</button>
-        <button class="prompt-chip" data-prompt="Show my memory knowledge graph">"Show memory graph"</button>
-        <button class="prompt-chip" data-prompt="Start voice session">"Voice mode"</button>
+        <button class="prompt-chip" data-prompt="Analyze my screen context" aria-label="Try asking: Analyze screen">"Analyze screen"</button>
+        <button class="prompt-chip" data-prompt="Show my memory knowledge graph" aria-label="Try asking: Show memory graph">"Show memory graph"</button>
+        <button class="prompt-chip" data-prompt="Start voice session" aria-label="Try asking: Voice mode">"Voice mode"</button>
       </div>
 
       <!-- Hero CTA Buttons -->
       <div class="hero-actions">
-        <button class="btn-primary" id="downloadBtn">
+        <button class="btn-primary" id="downloadBtn" aria-label="Download UmbraOS app">
           <span class="btn-glow"></span>
           <i class="fa-solid fa-download"></i>
           <span>Download App</span>
           <span class="btn-badge">v1.4.0</span>
         </button>
-        <button class="btn-phone" id="useOnPhoneBtn" onclick="document.getElementById('section-mobile').scrollIntoView({behavior:'smooth',block:'start'})">
+        <button class="btn-phone" id="useOnPhoneBtn" onclick="document.getElementById('section-mobile').scrollIntoView({behavior:'smooth',block:'start'})" aria-label="Use UmbraOS on your phone">
           <span class="btn-phone-glow"></span>
           <i class="fa-solid fa-mobile-screen-button"></i>
           <span>Use on Phone</span>
         </button>
-        <button class="btn-secondary" id="demoBtn">
+        <button class="btn-secondary" id="demoBtn" aria-label="Watch 60 second demo video">
           <i class="fa-solid fa-play"></i>
           <span>Watch 60s Demo</span>
         </button>
@@ -566,30 +566,30 @@
         <p class="modal-desc">Select your operating system (v1.4.0 Public Beta)</p>
       </div>
       <div class="download-options">
-        <button class="download-item" data-os="mac">
+        <a class="download-item" data-os="mac" href="https://github.com/umbraos/umbra/releases/latest" target="_blank" rel="noopener">
           <i class="fa-brands fa-apple"></i>
           <div class="dl-info">
             <strong>macOS (Universal)</strong>
             <span>Apple Silicon & Intel DMG (118 MB)</span>
           </div>
           <i class="fa-solid fa-cloud-arrow-down dl-icon"></i>
-        </button>
-        <button class="download-item" data-os="windows">
+        </a>
+        <a class="download-item" data-os="windows" href="https://github.com/umbraos/umbra/releases/latest" target="_blank" rel="noopener">
           <i class="fa-brands fa-windows"></i>
           <div class="dl-info">
             <strong>Windows (x64)</strong>
             <span>Installer .exe with local engine support (124 MB)</span>
           </div>
           <i class="fa-solid fa-cloud-arrow-down dl-icon"></i>
-        </button>
-        <button class="download-item" data-os="linux">
+        </a>
+        <a class="download-item" data-os="linux" href="https://github.com/umbraos/umbra/releases/latest" target="_blank" rel="noopener">
           <i class="fa-brands fa-linux"></i>
           <div class="dl-info">
             <strong>Linux (.AppImage / .deb)</strong>
             <span>Ubuntu, Debian, Fedora & Arch (112 MB)</span>
           </div>
           <i class="fa-solid fa-cloud-arrow-down dl-icon"></i>
-        </button>
+        </a>
       </div>
       <div class="modal-footer">
         <span>Requires no cloud subscription · Runs 100% offline</span>
@@ -632,6 +632,21 @@
       </div>
 
       <form class="modal-form" id="signInForm" onsubmit="return false;">
+          <!-- Google OAuth -->
+          <div class="oauth-row">
+            <button type="button" class="oauth-btn oauth-google" id="oauthGoogle" aria-label="Sign in with Google">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
+                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+              </svg>
+              <span>Continue with Google</span>
+            </button>
+          </div>
+
+          <div class="auth-divider"><span>or sign in with email</span></div>
+
           <div class="form-group">
             <label for="emailInput">Email Address</label>
             <div class="input-wrap">
@@ -645,6 +660,9 @@
               <i class="fa-solid fa-lock"></i>
               <input type="password" id="passwordInput" placeholder="••••••••••••" minlength="6" autocomplete="current-password" required />
             </div>
+          </div>
+          <div class="form-row" style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+            <button type="button" class="link-btn" id="forgotPasswordLink" style="font-size:12px;color:var(--accent-cyan);background:none;border:none;cursor:pointer;padding:0;">Forgot password?</button>
           </div>
           <button type="submit" class="btn-modal-submit" id="modalSubmitBtn">
             <span>Sign In</span>
@@ -686,7 +704,7 @@
 
   <!-- Supabase (auth) — optional, see SUPABASE.md. If not configured, sign-in falls back to local mock. -->
   <script src="supabase-config.js?v=10"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" integrity="sha256-6X+rzLL0gwQR0mpKcXQBZeQ2cf6Kcsb5mTBAoj/P9eY=" crossorigin="anonymous"></script>
   <!-- JavaScript -->
   <script src="main.js?v=10"></script>
 </body>

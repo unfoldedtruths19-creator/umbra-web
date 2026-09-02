@@ -1,11 +1,11 @@
 /* Umbra Mobile — Service Worker */
-const CACHE = 'umbra-mobile-v4';
+const CACHE = 'umbra-web-v10';
 const ASSETS = [
   './',
   './index.html',
+  './app.html',
   './styles.css',
   './main.js',
-  './supabase-config.js',
   './legal.css',
   './privacy.html',
   './terms.html',

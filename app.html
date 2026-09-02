@@ -452,7 +452,10 @@
       statusDot.className = 'status-dot' + (ok === true ? ' ok' : (ok === false ? ' bad' : ''));
     }
     function toast(html) {
-      $('toast').innerHTML = html;
+      $('toast').textContent = '';
+      var span = document.createElement('span');
+      span.innerHTML = html;
+      $('toast').appendChild(span);
       $('toast').classList.add('show');
       clearTimeout(toast._t);
       toast._t = setTimeout(function () { $('toast').classList.remove('show'); }, 3500);
@@ -548,12 +551,17 @@
     function connectFromPayload(raw) {
       try {
         pair = JSON.parse(raw);
-        if (!pair.sessionId || !pair.host || !pair.port || !pair.publicKeyPem) throw new Error('invalid payload');
+        if (!pair.sessionId || !pair.host || !pair.port || !pair.publicKeyPem) throw new Error('missing required fields');
+        if (pair.expiresAt && Date.now() > pair.expiresAt) {
+          $('pairErr').textContent = 'This QR code has expired. Please generate a new one on your desktop.';
+          log('Pairing failed: QR expired', 'err');
+          return;
+        }
         log('Pairing payload parsed (host ' + pair.host + ':' + pair.port + ')', 'info');
         startPairing();
       } catch (e) {
-        $('pairErr').textContent = 'Invalid pairing payload: ' + e.message;
-        log('Pairing failed: ' + e.message, 'err');
+        $('pairErr').textContent = 'Invalid pairing payload. Please scan a valid QR code.';
+        log('Pairing failed: invalid payload', 'err');
       }
     }
 
@@ -612,7 +620,10 @@
       setStatus('connecting…', false);
       deriveKey(pair.publicKeyPem).then(function (r) {
         var url = (location.protocol === 'https:' ? 'wss://' : 'ws://') + pair.host + ':' + pair.port;
-        log('Opening signaling socket ' + url, 'info');
+        if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+          log('WARNING: Connecting over unencrypted WebSocket. Use HTTPS for secure pairing.', 'err');
+        }
+        log('Opening signaling socket', 'info');
         ws = new WebSocket(url);
         ws.onopen = function () {
           log('Signaling connected — pairing…', 'info');
@@ -647,8 +658,8 @@
         ws.onclose = function () { setStatus('disconnected', false); log('Signaling closed', 'err'); };
         ws.onerror = function () { log('Signaling error', 'err'); setStatus('connection error', false); };
       }).catch(function (e) {
-        log('Key derivation failed: ' + e.message, 'err');
-        $('pairErr').textContent = 'Key derivation failed: ' + e.message;
+        log('Key derivation failed', 'err');
+        $('pairErr').textContent = 'Pairing setup failed. Please try scanning again.';
       });
     }
 

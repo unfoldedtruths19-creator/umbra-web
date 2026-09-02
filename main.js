@@ -349,6 +349,30 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   modalClose?.addEventListener('click', () => { setVerifyMode(null); closeAllModals(); });
 
+  // Google OAuth
+  document.getElementById('oauthGoogle')?.addEventListener('click', async () => {
+    if (!supabaseClient) {
+      showAiBubble('Google Sign-In', 'Supabase not configured. Add keys to supabase-config.js.', 'Setup Required');
+      return;
+    }
+    try {
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin + window.location.pathname,
+          queryParams: {
+            access_type: 'offline',
+            prompt: 'consent'
+          }
+        }
+      });
+      if (error) throw error;
+      showAiBubble('Redirecting…', 'Opening Google sign-in page…', 'OAuth');
+    } catch (err) {
+      showAiBubble('Google Sign-In Failed', err?.message || 'Could not start Google sign-in. Check Supabase dashboard settings.', 'Error');
+    }
+  });
+
   // Forgot password
   document.getElementById('forgotPasswordLink')?.addEventListener('click', () => {
     setVerifyMode('forgot');
@@ -386,7 +410,24 @@ document.addEventListener('DOMContentLoaded', () => {
     } finally { if (btn) btn.disabled = false; }
   });
 
-  // Sign In Form Submit — email + password, auto-signup on first use
+  // Rate limiting: max 5 attempts per 60s per email
+  const authAttempts = {};
+  function checkRateLimit(email) {
+    const now = Date.now();
+    const key = email.toLowerCase();
+    if (!authAttempts[key]) authAttempts[key] = [];
+    authAttempts[key] = authAttempts[key].filter(t => now - t < 60000);
+    if (authAttempts[key].length >= 5) {
+      const oldest = authAttempts[key][0];
+      const waitSec = Math.ceil((60000 - (now - oldest)) / 1000);
+      showAuthError(`Too many attempts. Please wait ${waitSec}s before trying again.`);
+      return false;
+    }
+    authAttempts[key].push(now);
+    return true;
+  }
+
+  // Sign In Form Submit — email + password, with rate limiting
   signInForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const emailInput = document.getElementById('emailInput');
@@ -406,40 +447,23 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    if (!checkRateLimit(email)) return;
+
     if (modalSubmitBtn) modalSubmitBtn.disabled = true;
     const labelEl = modalSubmitBtn?.querySelector('span');
     const originalLabel = labelEl?.textContent || 'Sign In';
     if (labelEl) labelEl.textContent = 'Signing in…';
     try {
-      let { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error && /invalid login credentials/i.test(error.message || '')) {
-        const signup = await supabaseClient.auth.signUp({
-          email, password,
-          options: { emailRedirectTo: window.location.origin + window.location.pathname }
-        });
-        error = signup.error; data = signup.data;
-        if (!error) {
-          if (data.session) {
-            closeAllModals();
-            showAiBubble('Account Created', `Welcome, <strong>${escapeHtml(email)}</strong>!`, 'Account Ready');
-          } else {
-            showAiBubble('Check Your Email', `We sent a verification to <strong>${escapeHtml(email)}</strong>. Click the link to verify.`, 'Verify Email');
-          }
-          return;
-        }
-        if (error && /already registered|already exists/i.test(error.message)) {
-          showAuthError('Invalid password for this email. Try again or use Forgot Password.');
-          return;
-        }
-      }
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
       if (error) {
-        showAuthError(error.message);
+        // Generic error — does not reveal whether the account exists
+        showAuthError('Invalid email or password. Please try again or use Forgot Password.');
         return;
       }
       closeAllModals();
       showAiBubble('Welcome Back!', `Signed in as <strong>${escapeHtml(email)}</strong>.`, 'Auth Verified');
     } catch (err) {
-      showAuthError(err instanceof Error ? err.message : 'Sign-in failed. Please try again.');
+      showAuthError('Sign-in failed. Please try again.');
     } finally {
       if (modalSubmitBtn) modalSubmitBtn.disabled = false;
       if (labelEl) labelEl.textContent = originalLabel;
@@ -450,10 +474,9 @@ document.addEventListener('DOMContentLoaded', () => {
   downloadBtn?.addEventListener('click', () => { closeAllModals(); downloadModal.classList.add('open'); });
   downloadModalClose?.addEventListener('click', closeAllModals);
   downloadItems.forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
       const os = btn.dataset.os?.toUpperCase() || 'DESKTOP';
-      closeAllModals();
-      showAiBubble('Download Started', `Downloading <strong>UmbraOS for ${os}</strong> (v1.4.0 Public Beta).`, 'Installer');
+      showAiBubble('Download Started', `Opening <strong>UmbraOS for ${os}</strong> download page (v1.4.0 Public Beta).`, 'Installer');
     });
   });
 
@@ -517,8 +540,28 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ----------------------------------------------------
-  // 8. Global Keyboard Shortcuts
+  // 8. Global Keyboard Shortcuts & Focus Trap
   // ----------------------------------------------------
+  function getFocusableElements(container) {
+    return container.querySelectorAll(
+      'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+    );
+  }
+
+  function trapFocus(e, modal) {
+    const focusable = getFocusableElements(modal);
+    if (focusable.length === 0) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
   document.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
       e.preventDefault();
@@ -528,6 +571,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'Escape') {
       closeAllModals();
       aiBubble.classList.remove('show');
+    }
+    // Focus trap for open modals
+    const openModal = document.querySelector('.modal-backdrop.open');
+    if (openModal && e.key === 'Tab') {
+      trapFocus(e, openModal);
     }
   });
 
